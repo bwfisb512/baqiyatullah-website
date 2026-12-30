@@ -21,8 +21,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
+          # content_published: wahi table jise website (anon) parh sakti hai.
+          # "messages" anon ke liye band hai (401), is liye us par ping nahi karte.
           status=$(curl -s -o /dev/null -w "%{http_code}" \
-            "$SUPABASE_URL/rest/v1/messages?select=id&limit=1" \
+            "$SUPABASE_URL/rest/v1/content_published?select=section&limit=1" \
             -H "apikey: $SUPABASE_ANON_KEY")
           echo "Supabase ne jawab diya: $status"
           test "$status" = "200"

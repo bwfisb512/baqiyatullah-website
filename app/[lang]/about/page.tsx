@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArabicText, CheckList, Ltr, PageHero, Photo, QuoteCards, SectionTitle } from "@/components/ui";
-import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang, t } = await loadContent(params);
-  return { title: t.aboutPage.metaTitle, description: t.site.aboutShort, alternates: alternatesFor(lang, "/about") };
+  return pageMeta(lang, t, "about", { title: t.aboutPage.metaTitle, description: t.site.aboutShort });
 }
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {
   const { lang, t } = await loadContent(params);
+  const alt = await loadAlt(lang);
+  const { logo } = await loadAppearance(lang);
   const { aboutPage, intro, labels, messages, objectives, site, team } = t;
   const { hero } = aboutPage;
   return (
@@ -30,8 +33,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="container-x grid gap-12 py-20 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <SectionTitle badge={aboutPage.intro.badge} title={aboutPage.intro.title} />
-          {intro.map((p) => (
-            <p key={p.slice(0, 20)} className="mb-4 text-lg">
+          {intro.map((p, i) => (
+            <p key={i} className="mb-4 text-lg">
               {p}
             </p>
           ))}
@@ -42,15 +45,15 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
         <div className="grid gap-4 lg:col-span-2">
           <div className="flex justify-center rounded-2xl border border-brand-200 bg-white p-6">
-            <Image src="/images/logo.png" alt={labels.logoAlt} width={220} height={220} />
+            <Image src={logo} alt={labels.logoAlt} width={220} height={220} />
           </div>
-          <Photo src={aboutPage.intro.image} className="aspect-[16/10]" sizes="(max-width: 1024px) 100vw, 40vw" />
+          <Photo src={aboutPage.intro.image} alt={alt(aboutPage.intro.image)} className="aspect-[16/10]" sizes="(max-width: 1024px) 100vw, 40vw" />
         </div>
       </section>
 
       {/* Paighamaat: sarparast-e-aala aur mudeer-e-aala */}
       {[messages.patron, messages.director].map((m, i) => (
-        <section key={m.image} className={i === 0 ? "bg-white py-20" : "py-20"}>
+        <section key={i} className={i === 0 ? "bg-white py-20" : "py-20"}>
           <div className="container-x grid items-start gap-10 lg:grid-cols-4">
             <div className="lg:sticky lg:top-28">
               <Photo src={m.image} alt={m.name} className="aspect-[3/4] shadow-lg" sizes="(max-width: 1024px) 100vw, 25vw" />
@@ -65,8 +68,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               </p>
               <SectionTitle title={m.title} />
               {/* Paragraph ke andar Quran / hadith ki Arabic khud Naskh font mein aa jati hai */}
-              {m.paragraphs.map((p) => (
-                <p key={p.slice(0, 25)} className="mb-5 text-justify text-lg">
+              {m.paragraphs.map((p, j) => (
+                <p key={j} className="mb-5 text-justify text-lg">
                   <ArabicText text={p} />
                 </p>
               ))}
@@ -80,7 +83,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="container-x grid gap-12 lg:grid-cols-3">
           <div>
             <SectionTitle badge={aboutPage.objectives.badge} title={aboutPage.objectives.title} highlight={aboutPage.objectives.highlight} />
-            <Photo src={aboutPage.objectives.image} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 33vw" />
+            <Photo src={aboutPage.objectives.image} alt={alt(aboutPage.objectives.image)} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 33vw" />
           </div>
           <div className="lg:col-span-2 lg:pt-24">
             <CheckList items={objectives.map((o) => o.text)} />
@@ -92,8 +95,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <section className="container-x py-20">
         <SectionTitle badge={aboutPage.team.badge} title={aboutPage.team.title} highlight={aboutPage.team.highlight} center />
         <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-          {team.map((m) => (
-            <div key={m.image} className="overflow-hidden rounded-2xl border border-brand-200 bg-white text-center transition hover:-translate-y-1 hover:shadow-lg">
+          {team.map((m, i) => (
+            <div key={i} className="overflow-hidden rounded-2xl border border-brand-200 bg-white text-center transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-square bg-brand-100">
                 <Image src={m.image} alt={m.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover object-top" />
               </div>

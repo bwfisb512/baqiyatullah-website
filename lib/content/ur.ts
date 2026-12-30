@@ -639,6 +639,19 @@ const contactPage = {
   faqs: { badge: "FAQs", title: "اکثر پوچھے جانے والے سوالات", highlight: "سوالات" },
 };
 
+// GOOGLE (SEO): khali "" = safhe ka apna unwan aur jumla istemal hota hai.
+// Aam taur par ye admin panel > SEO se bhara jata hai.
+const seo = {
+  home: { title: "", description: "" },
+  about: { title: "", description: "" },
+  hostel: { title: "", description: "" },
+  activities: { title: "", description: "" },
+  gallery: { title: "", description: "" },
+  admission: { title: "", description: "" },
+  donate: { title: "", description: "" },
+  contact: { title: "", description: "" },
+};
+
 // Sab kuch ek jagah: website isi "ur" ko parhti hai
 export const ur = {
   site,
@@ -677,6 +690,7 @@ export const ur = {
   admissionPage,
   donatePage,
   contactPage,
+  seo,
 };
 
 // en.ts ko bilkul isi shakal ka hona chahiye (TypeScript khud check karta hai)

@@ -289,8 +289,8 @@ export function Photo({ src, alt = "", className = "", sizes = "(max-width: 768p
 export function CheckList({ items, cols = 1 }: { items: readonly string[]; cols?: 1 | 2 }) {
   return (
     <ul className={`grid gap-3 ${cols === 2 ? "sm:grid-cols-2" : ""}`}>
-      {items.map((t) => (
-        <li key={t} className="flex items-start gap-3 rounded-xl border border-brand-200 bg-white px-4 py-3">
+      {items.map((t, i) => (
+        <li key={i} className="flex items-start gap-3 rounded-xl border border-brand-200 bg-white px-4 py-3">
           <span className="mt-1.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
             <Icon name="check" className="h-3.5 w-3.5" />
           </span>
@@ -352,8 +352,8 @@ export function HadithBlock({ hadith, donateLabel, donateHref }: { hadith: Conte
 export function QuoteCards({ quotes }: { quotes: Content["quotes"] }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      {quotes.map((q) => (
-        <figure key={q.image} className="relative rounded-2xl border border-brand-200 bg-white p-7">
+      {quotes.map((q, i) => (
+        <figure key={i} className="relative rounded-2xl border border-brand-200 bg-white p-7">
           <span className="font-latin absolute end-6 top-3 text-7xl leading-none text-brand-100" aria-hidden>
             ”
           </span>

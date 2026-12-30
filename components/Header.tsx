@@ -18,6 +18,7 @@ export default function Header({
   name,
   subtitle,
   phone,
+  logo,
 }: {
   lang: Lang;
   nav: Content["nav"];
@@ -25,6 +26,7 @@ export default function Header({
   name: string;
   subtitle: string;
   phone: string;
+  logo: string;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -37,7 +39,7 @@ export default function Header({
     <header className="sticky top-0 z-50 bg-white shadow-[0_2px_18px_-6px_rgba(11,79,92,0.25)]">
       <div className="container-x flex h-16 items-center justify-between gap-3 lg:h-20">
         <Link href={link("/")} className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
-          <Image src="/images/logo.png" alt={labels.logoAlt} width={52} height={52} loading="eager" className="h-10 w-10 shrink-0 rounded-full lg:h-12 lg:w-12" />
+          <Image src={logo} alt={labels.logoAlt} width={52} height={52} loading="eager" className="h-10 w-10 shrink-0 rounded-full lg:h-12 lg:w-12" />
           {isUrdu ? (
             <span className="min-w-0 leading-tight">
               {/* leading-[2.3]: Nastaliq ke upar neeche ke hisse kat na jayen */}

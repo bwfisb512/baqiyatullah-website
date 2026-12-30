@@ -10,7 +10,7 @@ type GalleryText = { allPhotos: string; close: string; previous: string; next: s
 // Gallery: album chunein, tasveer par click karein to bari ho jati hai.
 // Bari tasveer mein: teer (arrow) buttons ya keyboard ke teer se aage peeche, Esc se band.
 // rtl = Urdu safha: wahan "aage" ka matlab baen (left) taraf hai.
-export default function Gallery({ albums, text, rtl }: { albums: Album[]; text: GalleryText; rtl: boolean }) {
+export default function Gallery({ albums, alts, text, rtl }: { albums: Album[]; alts: Record<string, string>; text: GalleryText; rtl: boolean }) {
   const [active, setActive] = useState("all");
   const [open, setOpen] = useState<number | null>(null);
 
@@ -19,8 +19,8 @@ export default function Gallery({ albums, text, rtl }: { albums: Album[]; text: 
       ? Array.from(new Set(albums.flatMap((a) => a.images)))
       : albums.find((a) => a.id === active)?.images ?? [];
 
-  // Har tasveer ka alt text: uske album ka naam
-  const albumOf = (name: string) => albums.find((a) => a.images.includes(name))?.title ?? "";
+  // Har tasveer ka alt text: admin ka likha hua, warna uske album ka naam
+  const altOf = (src: string) => alts[src] ?? "";
 
   const next = () => setOpen((i) => (i === null ? i : (i + 1) % list.length));
   const prev = () => setOpen((i) => (i === null ? i : (i - 1 + list.length) % list.length));
@@ -58,16 +58,16 @@ export default function Gallery({ albums, text, rtl }: { albums: Album[]; text: 
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-        {list.map((name, i) => (
+        {list.map((src, i) => (
           <button
-            key={name}
+            key={src}
             type="button"
             onClick={() => setOpen(i)}
             className="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-brand-100 ring-1 ring-brand-200"
           >
             <Image
-              src={`/images/${name}.jpg`}
-              alt={albumOf(name)}
+              src={src}
+              alt={altOf(src)}
               fill
               sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-cover transition duration-300 group-hover:scale-105"
@@ -80,13 +80,13 @@ export default function Gallery({ albums, text, rtl }: { albums: Album[]; text: 
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={albumOf(list[open])}
+          aria-label={altOf(list[open])}
           className="on-dark fixed inset-0 z-[100] grid place-items-center bg-black/90 p-4"
           onClick={() => setOpen(null)}
         >
           <Image
-            src={`/images/${list[open]}.jpg`}
-            alt={albumOf(list[open])}
+            src={list[open]}
+            alt={altOf(list[open])}
             width={1600}
             height={1067}
             sizes="100vw"

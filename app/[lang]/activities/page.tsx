@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Button, PageHero, Photo, SectionTitle } from "@/components/ui";
-import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { loadAlt, loadContent } from "@/lib/content";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/activities">): Promise<Metadata> {
   const { lang, t } = await loadContent(params);
-  return { title: t.activitiesPage.metaTitle, description: t.activitiesPage.hero.text, alternates: alternatesFor(lang, "/activities") };
+  return pageMeta(lang, t, "activities", { title: t.activitiesPage.metaTitle, description: t.activitiesPage.hero.text });
 }
 
 export default async function ActivitiesPage({ params }: PageProps<"/[lang]/activities">) {
   const { lang, t } = await loadContent(params);
+  const alt = await loadAlt(lang);
   const { achievement, activitiesPage, futurePlans, programs, studyVisitsText } = t;
   const { hero, achievements, future, visitors } = activitiesPage;
   const quickLinks = [
@@ -55,7 +57,7 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
                 <Photo
                   key={src}
                   src={src}
-                  alt={p.title}
+                  alt={alt(src, p.title)}
                   className={p.images.length === 3 && j === 0 ? "col-span-2 aspect-[16/8]" : "aspect-[4/3]"}
                   sizes="(max-width: 1024px) 50vw, 360px"
                 />
@@ -70,16 +72,16 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
         <div className="container-x">
           <SectionTitle badge={achievements.badge} title={achievement.title} highlight={achievements.highlight} text={achievement.text} dark center />
           <div className="grid gap-3 md:h-[480px] md:grid-cols-4 md:grid-rows-2">
-            <Photo src={achievement.images[0]} alt={achievement.title} className="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto" sizes="(max-width: 768px) 100vw, 600px" />
+            <Photo src={achievement.images[0]} alt={alt(achievement.images[0], achievement.title)} className="aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto" sizes="(max-width: 768px) 100vw, 600px" />
             {achievement.images.slice(1).map((src) => (
-              <Photo key={src} src={src} className="aspect-[4/3] md:aspect-auto" sizes="(max-width: 768px) 100vw, 300px" />
+              <Photo key={src} src={src} alt={alt(src)} className="aspect-[4/3] md:aspect-auto" sizes="(max-width: 768px) 100vw, 300px" />
             ))}
-            <Photo src={achievement.construction[3]} className="aspect-[4/3] md:aspect-auto" sizes="(max-width: 768px) 100vw, 300px" />
+            <Photo src={achievement.construction[3]} alt={alt(achievement.construction[3])} className="aspect-[4/3] md:aspect-auto" sizes="(max-width: 768px) 100vw, 300px" />
           </div>
           <h3 className="mt-14 mb-4 text-xl font-bold text-gold-300">{achievements.constructionTitle}</h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {achievement.construction.map((src) => (
-              <Photo key={src} src={src} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 300px" />
+              <Photo key={src} src={src} alt={alt(src)} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 300px" />
             ))}
           </div>
         </div>
@@ -89,8 +91,8 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
       <section id="future" className="container-x scroll-mt-36 py-20">
         <SectionTitle badge={future.badge} title={future.title} highlight={future.highlight} text={future.text} center />
         <div className="grid gap-6 md:grid-cols-3">
-          {futurePlans.map((f) => (
-            <div key={f.image} className="group overflow-hidden rounded-2xl border border-brand-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+          {futurePlans.map((f, i) => (
+            <div key={i} className="group overflow-hidden rounded-2xl border border-brand-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-[4/3] bg-brand-100">
                 <Image src={f.image} alt={f.title} fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition duration-500 group-hover:scale-105" />
               </div>
@@ -115,7 +117,7 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
           <SectionTitle badge={visitors.badge} title={visitors.title} highlight={visitors.highlight} text={visitors.text} />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {visitors.images.map((src) => (
-              <Photo key={src} src={src} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 400px" />
+              <Photo key={src} src={src} alt={alt(src)} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 400px" />
             ))}
           </div>
         </div>

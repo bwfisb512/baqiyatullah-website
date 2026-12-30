@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Badge, Button, HadithBlock, HeartDoodle, HeartIcon, Highlight, Icon, Ltr, Photo, QuoteCards, SectionTitle } from "@/components/ui";
-import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
-  const { lang } = await loadContent(params);
-  return { alternates: alternatesFor(lang, "/") };
+  const { lang, t } = await loadContent(params);
+  return pageMeta(lang, t, "home", { description: t.site.description });
 }
 
 // Tasveeron ke upar tairte (floating) chhote safed cards ka style
@@ -15,6 +16,8 @@ const floatCard = "absolute z-10 rounded-xl bg-white px-4 py-3 shadow-[0_14px_34
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang, t } = await loadContent(params);
+  const alt = await loadAlt(lang);
+  const { logo } = await loadAppearance(lang);
   const { site, labels, team, pillars, intro, highlights, objectives, programs, facilities, bank, wallets } = t;
   const { hero, welcome, mission, activities, hostel, sponsorship } = t.homePage;
   const link = (path: string) => localize(lang, path);
@@ -55,12 +58,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               {/* Hamari team: staff ki chhoti tasveerein */}
               <div className={`${floatCard} start-2 -bottom-14 hidden items-center gap-3 whitespace-nowrap md:flex lg:start-6`}>
                 <div className="flex -space-x-3">
-                  {team.slice(2, 6).map((m) => (
-                    <Image key={m.image} src={m.image} alt={m.name} width={36} height={36} className="h-9 w-9 rounded-full border-2 border-white object-cover object-top" />
+                  {team.slice(2, 6).map((m, i) => (
+                    <Image key={i} src={m.image} alt={m.name} width={36} height={36} className="h-9 w-9 rounded-full border-2 border-white object-cover object-top" />
                   ))}
-                  <span className="latin grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-brand-700 text-xs font-bold text-white">
-                    +{team.length - 4}
-                  </span>
+                  {team.length > 6 && (
+                    <span className="latin grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-brand-700 text-xs font-bold text-white">
+                      +{team.length - 4}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm leading-tight font-bold text-brand-900 rtl:leading-loose">{hero.teamCard}</p>
               </div>
@@ -97,8 +102,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ===== CHAAR BUNYADI USOOL (pillars) ===== */}
       <section className="border-y border-brand-100 bg-white">
         <ul className="container-x grid grid-cols-2 gap-6 py-8 lg:grid-cols-4">
-          {pillars.map((p) => (
-            <li key={p.icon} className="flex items-center gap-3">
+          {pillars.map((p, i) => (
+            <li key={i} className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-brand-700 text-brand-700">
                 <Icon name={p.icon} />
               </span>
@@ -116,10 +121,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div>
           <SectionTitle badge={welcome.badge} title={welcome.title} highlight={welcome.highlight} />
           <p className="text-lg">{intro[0]}</p>
-          <p className="mt-4 text-lg font-semibold text-brand-800">{intro[2]}</p>
+          {intro[2] && <p className="mt-4 text-lg font-semibold text-brand-800">{intro[2]}</p>}
           <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
-            {highlights.map((h) => (
-              <div key={h.label} className="border-s-4 border-brand-500 ps-4">
+            {highlights.map((h, i) => (
+              <div key={i} className="border-s-4 border-brand-500 ps-4">
                 <p className="text-2xl font-bold text-brand-800">{h.value}</p>
                 <p className="text-sm text-muted">{h.label}</p>
               </div>
@@ -138,7 +143,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Image src={welcome.image} alt={welcome.imageAlt} fill sizes="(max-width: 1024px) 90vw, 450px" className="object-cover" />
           </div>
           <div className={`${floatCard} -start-2 bottom-6 flex items-center gap-2`}>
-            <Image src="/images/logo.png" alt="" width={40} height={40} className="rounded-full" />
+            <Image src={logo} alt="" width={40} height={40} className="rounded-full" />
             <div className="text-start">
               <p className="text-xs text-muted">{labels.registered}</p>
               <p className="text-sm font-bold">
@@ -155,8 +160,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="container-x relative">
           <SectionTitle badge={mission.badge} title={mission.title} highlight={mission.highlight} center />
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {objectives.map((o) => (
-              <li key={o.text} className="rounded-2xl border border-brand-200 bg-white p-6 transition hover:-translate-y-1 hover:border-brand-700 hover:shadow-[0_16px_30px_-18px_rgba(11,79,92,0.5)]">
+            {objectives.map((o, i) => (
+              <li key={i} className="rounded-2xl border border-brand-200 bg-white p-6 transition hover:-translate-y-1 hover:border-brand-700 hover:shadow-[0_16px_30px_-18px_rgba(11,79,92,0.5)]">
                 <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-brand-700 text-brand-700">
                   <Icon name={o.icon} className="h-7 w-7" />
                 </span>
@@ -215,8 +220,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div>
             <SectionTitle badge={hostel.badge} title={hostel.title} highlight={hostel.highlight} text={hostel.text} dark />
             <ul className="grid gap-3 sm:grid-cols-2">
-              {facilities.map((f) => (
-                <li key={f} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2">
+              {facilities.map((f, i) => (
+                <li key={i} className="flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 py-2">
                   <Icon name="check" className="h-4 w-4 shrink-0 text-gold-300" />
                   {f}
                 </li>
@@ -229,10 +234,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </div>
           <div className="grid h-[420px] grid-cols-3 grid-rows-2 gap-3">
-            <Photo src={hostel.images[0]} className="row-span-2" sizes="(max-width: 1024px) 33vw, 200px" />
-            <Photo src={hostel.images[1]} className="col-span-2" sizes="(max-width: 1024px) 66vw, 400px" />
-            <Photo src={hostel.images[2]} sizes="(max-width: 1024px) 33vw, 200px" />
-            <Photo src={hostel.images[3]} sizes="(max-width: 1024px) 33vw, 200px" />
+            <Photo src={hostel.images[0]} alt={alt(hostel.images[0])} className="row-span-2" sizes="(max-width: 1024px) 33vw, 200px" />
+            <Photo src={hostel.images[1]} alt={alt(hostel.images[1])} className="col-span-2" sizes="(max-width: 1024px) 66vw, 400px" />
+            <Photo src={hostel.images[2]} alt={alt(hostel.images[2])} sizes="(max-width: 1024px) 33vw, 200px" />
+            <Photo src={hostel.images[3]} alt={alt(hostel.images[3])} sizes="(max-width: 1024px) 33vw, 200px" />
           </div>
         </div>
       </section>
@@ -257,8 +262,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
         {/* Adaigi ke zaraye (design mein "partner logos" wali qataar) */}
         <ul className="mt-12 flex flex-wrap items-center justify-center gap-3">
-          {[bank.bankName, ...wallets.map((w) => w.name)].map((name) => (
-            <li key={name} className="latin rounded-xl border border-brand-200 bg-white px-6 py-3 text-lg font-bold text-brand-900/80">
+          {[bank.bankName, ...wallets.map((w) => w.name)].map((name, i) => (
+            <li key={i} className="latin rounded-xl border border-brand-200 bg-white px-6 py-3 text-lg font-bold text-brand-900/80">
               {name}
             </li>
           ))}

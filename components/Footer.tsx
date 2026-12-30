@@ -4,7 +4,7 @@ import { HeartDoodle, HeartIcon, Highlight, Icon, Ltr } from "@/components/ui";
 import type { Content } from "@/lib/content";
 import { localize, type Lang } from "@/lib/i18n";
 
-export default function Footer({ lang, t }: { lang: Lang; t: Content }) {
+export default function Footer({ lang, t, logo }: { lang: Lang; t: Content; logo: string }) {
   const { site, footer, labels, nav, bank, wallets } = t;
   const link = (path: string) => localize(lang, path);
 
@@ -35,7 +35,7 @@ export default function Footer({ lang, t }: { lang: Lang; t: Content }) {
           {/* Taaruf */}
           <div>
             <div className="flex items-center gap-3">
-              <Image src="/images/logo.png" alt={labels.logoAlt} width={60} height={60} className="rounded-full bg-white p-0.5" />
+              <Image src={logo} alt={labels.logoAlt} width={60} height={60} className="rounded-full bg-white p-0.5" />
               <div>
                 <p className="text-lg font-bold text-white">{site.name}</p>
                 <p className="font-latin text-xs text-white/70">{site.subtitle}</p>
@@ -112,8 +112,8 @@ export default function Footer({ lang, t }: { lang: Lang; t: Content }) {
               <p className="font-semibold text-white">{bank.bankName}</p>
               <p>A/C: {bank.account}</p>
               <p className="break-all">IBAN: {bank.iban}</p>
-              {wallets.map((w) => (
-                <p key={w.name}>
+              {wallets.map((w, i) => (
+                <p key={i}>
                   {w.name}: {w.number}
                 </p>
               ))}

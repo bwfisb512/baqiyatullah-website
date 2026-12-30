@@ -3,11 +3,12 @@ import CopyButton from "@/components/CopyButton";
 import DonationForm from "@/components/DonationForm";
 import { GivingCard, Icon, PageHero, SectionTitle } from "@/components/ui";
 import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/donate">): Promise<Metadata> {
   const { lang, t } = await loadContent(params);
-  return { title: t.donatePage.metaTitle, description: t.donatePage.hero.text, alternates: alternatesFor(lang, "/donate") };
+  return pageMeta(lang, t, "donate", { title: t.donatePage.metaTitle, description: t.donatePage.hero.text });
 }
 
 export default async function DonatePage({ params }: PageProps<"/[lang]/donate">) {
@@ -46,8 +47,8 @@ export default async function DonatePage({ params }: PageProps<"/[lang]/donate">
             </div>
             {/* Account numbers hamesha baen se daen (LTR), Urdu safhe par bhi */}
             <dl className="latin mt-6 grid gap-3">
-              {bankRows.map((r) => (
-                <div key={r.label} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3" dir="ltr">
+              {bankRows.map((r, i) => (
+                <div key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3" dir="ltr">
                   <dt className="text-sm text-white/75">{r.label}</dt>
                   {/* Jagah kam ho to copy button agli line mein chala jata hai */}
                   <dd className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
@@ -60,8 +61,8 @@ export default async function DonatePage({ params }: PageProps<"/[lang]/donate">
           </div>
 
           <div className="grid content-start gap-6">
-            {wallets.map((w) => (
-              <div key={w.name} className="rounded-2xl border border-brand-200 bg-white p-6" dir="ltr">
+            {wallets.map((w, i) => (
+              <div key={i} className="rounded-2xl border border-brand-200 bg-white p-6" dir="ltr">
                 <p className="latin text-xl font-bold text-brand-800">{w.name}</p>
                 <p className="latin mt-1 text-muted">{w.holder}</p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

@@ -6,7 +6,13 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export const supabase = url && key ? createClient(url, key) : null;
+// Ye client sirf public forms ke liye hai aur hamesha "anon" rehta hai: koi login yaad nahi rakhta.
+// Is liye admin isi browser mein login ho tab bhi forms waise hi chalte hain.
+// Admin panel ka alag client hai: lib/admin/session.ts
+export const supabase =
+  url && key
+    ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+    : null;
 
 type Result = { ok: true; demo?: boolean } | { ok: false; message: string };
 

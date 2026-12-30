@@ -37,6 +37,46 @@
   --font-urdu: var(--font-nastaliq), var(--font-naskh), serif; /* angrezi safhe par chhote Urdu lafz (jaise "اردو") */
 }
 
+/* =====================================================================
+   RANGON KE DOOSRE SET (admin panel > Appearance). Naam lib/themes.ts mein.
+   Sirf brand-* rang badalte hain. "Donate" ka crimson aur sunehra wahi rehta hai.
+   ===================================================================== */
+@layer theme {
+  html[data-theme="green"] {
+    --color-brand-950: #0c3a1f;
+    --color-brand-900: #14532d;
+    --color-brand-800: #17643a;
+    --color-brand-700: #1f7a45;
+    --color-brand-500: #34b36b;
+    --color-brand-200: #c3e3cf;
+    --color-brand-100: #d9eee1;
+    --color-brand-50: #e8f5ec;
+    --color-mint: #f0f7f2;
+  }
+  html[data-theme="blue"] {
+    --color-brand-950: #0f2a4f;
+    --color-brand-900: #173b6c;
+    --color-brand-800: #1c4c8a;
+    --color-brand-700: #2563ad;
+    --color-brand-500: #4f95e0;
+    --color-brand-200: #c5d8ef;
+    --color-brand-100: #dae6f5;
+    --color-brand-50: #e9f1fa;
+    --color-mint: #f0f5fb;
+  }
+  html[data-theme="plum"] {
+    --color-brand-950: #351840;
+    --color-brand-900: #4a2459;
+    --color-brand-800: #633276;
+    --color-brand-700: #7d4394;
+    --color-brand-500: #b27cc7;
+    --color-brand-200: #dfcbe7;
+    --color-brand-100: #ebddf0;
+    --color-brand-50: #f5edf8;
+    --color-mint: #f8f3fa;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -158,6 +198,11 @@
   }
   html[lang="ur"] .field :is(input, select, textarea).latin {
     font-family: var(--font-latin);
+  }
+  /* Admin panel: angrezi safhe par Urdu ke khane */
+  .field :is(input, textarea)[lang="ur"] {
+    font-family: var(--font-naskh), var(--font-inter), serif;
+    line-height: 1.9;
   }
   .field input:focus,
   .field select:focus,

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import { Icon, Ltr, PageHero, SectionTitle, type IconName } from "@/components/ui";
 import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const { lang, t } = await loadContent(params);
-  return { title: t.contactPage.metaTitle, description: t.contactPage.hero.text, alternates: alternatesFor(lang, "/contact") };
+  return pageMeta(lang, t, "contact", { title: t.contactPage.metaTitle, description: t.contactPage.hero.text });
 }
 
 export default async function ContactPage({ params }: PageProps<"/[lang]/contact">) {
@@ -82,8 +83,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
       <section className="container-x max-w-4xl py-20">
         <SectionTitle badge={contactPage.faqs.badge} title={contactPage.faqs.title} highlight={contactPage.faqs.highlight} center />
         <div className="grid gap-3">
-          {faqs.map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-brand-200 bg-white p-5 open:border-brand-700">
+          {faqs.map((f, i) => (
+            <details key={i} className="group rounded-2xl border border-brand-200 bg-white p-5 open:border-brand-700">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
                 {f.q}
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 transition group-open:rotate-45">

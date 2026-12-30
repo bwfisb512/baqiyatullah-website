@@ -21,16 +21,19 @@ There is no test suite.
 
 ### Two languages: `/en` (default, LTR) and `/ur` (RTL)
 
-- Every page lives under `app/[lang]/`. `app/[lang]/layout.tsx` is the root layout: it renders `<html lang dir>` from the param, exports `generateStaticParams` (required with `cacheComponents`), and calls `notFound()` for anything other than `en` / `ur`. All 8 pages are prerendered for both languages.
-- `proxy.ts` (this Next.js version's name for middleware) redirects paths without a language prefix: `/` → `/en`, `/donate` → `/en/donate`, or to `/ur/...` if the `lang` cookie says so. It never redirects based on `Accept-Language`.
+- Every page lives under `app/[lang]/`. `app/[lang]/layout.tsx` is the root layout: it renders `<html lang dir>` from the param, exports `generateStaticParams` (required with `cacheComponents`), and calls `notFound()` for anything other than `en` / `ur`. All 8 public pages are prerendered for both languages.
+- `proxy.ts` (this Next.js version's name for middleware) redirects paths without a language prefix: `/` → `/en`, `/donate` → `/en/donate`, or to `/ur/...` if the `lang` cookie says so. It never redirects based on `Accept-Language`. `/admin` is excluded; there the proxy only refreshes the admin session.
 - `lib/i18n.ts` holds `languages`, `Lang`, `isLang`, `dirOf`, `localize(lang, path)` (build every internal link with it), `switchLangPath` and `alternatesFor` (used in each page's `generateMetadata` for canonical + hreflang). `lib/lang-cookie.ts` is client-only cookie code for `LanguageSwitcher` (header pill, full page load so `lang`/`dir` change) and `LanguageBanner` (first-visit prompt on English pages; it never auto-redirects).
 
 ### Content
 
-- **All site copy lives in `lib/content/en.ts` and `lib/content/ur.ts`**, which have the same shape (`en` is typed as `Content = typeof ur`, so a missing key is a type error). Numbers that are the same in both (phones, email, bank, wallets) are in `lib/content/shared.ts`. Pages call `const { lang, t } = await loadContent(params)` from `@/lib/content`; client components get the strings they need as props (`text`, `labels`, …). Nothing may hardcode visible text, including form labels (`t.forms`). The README tells the non-technical maintainer to edit only these files, so keep it that way. `en.ts` is an AI translation awaiting client review.
+- **Published content comes from Supabase, with the code files as defaults.** `loadContent(params)` (`lib/content/index.ts`) is the only entry point: it reads `content_published` through the cached `getPublished()` (tag `content`) and lays it over the defaults with `buildContent` (`merge.ts`). Missing or invalid values, or an unreachable Supabase, fall back to the defaults, so the site always builds.
+- **What admins can edit is defined in `lib/content/schema.ts`** (sections, groups, fields). When you add copy to `en.ts`/`ur.ts`, add a field there too. `editable.ts` validates (`cleanSection`) both on save and on read.
+- `shared.ts` is the fallback for payment details: update it whenever the published bank or wallet details change.
+- **Default copy lives in `lib/content/en.ts` and `lib/content/ur.ts`**, which have the same shape (`en` is typed as `Content = typeof ur`, so a missing key is a type error). Numbers that are the same in both (phones, email, bank, wallets) are in `lib/content/shared.ts`. Pages call `const { lang, t } = await loadContent(params)` from `@/lib/content`; client components get the strings they need as props (`text`, `labels`, …). Nothing may hardcode visible text, including form labels (`t.forms`). `en.ts` is an AI translation awaiting client review.
 - Each page's headings, intro lines and image paths are in a per-page object at the bottom of each file (`homePage`, …, `contactPage`) with `title` / `highlight` / `badge` / `metaTitle`. An empty `badge` or `sub` (used in `en.ts` where it would repeat the title) is not rendered.
-- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them.
-- **Images** are static files in `public/images/`, referenced by path strings (`"/images/x.jpg"`) from both content files, and rendered with `next/image`. In this Next.js version the `priority` prop is deprecated: use `preload` (LCP images) or `loading="eager"`.
+- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them, and never expose them in the admin panel.
+- **Images** are uploads in the Supabase `site-media` bucket (the only remote host `next/image` accepts) or static files in `public/images/`, referenced by path strings (`"/images/x.jpg"`) from both content files, and rendered with `next/image`. In this Next.js version the `priority` prop is deprecated: use `preload` (LCP images) or `loading="eager"`.
 
 ### UI
 
@@ -55,16 +58,27 @@ There is no test suite.
 
 ### Forms → Supabase
 
-- `AdmissionForm`, `DonationForm` and `ContactForm` are client components. Each calls `saveForm(table, data)` from `lib/supabase.ts`, which inserts straight from the browser using the public anon key. There are no API routes or server actions.
+- `AdmissionForm`, `DonationForm` and `ContactForm` are client components. Each calls `saveForm(table, data)` from `lib/supabase.ts`, which inserts straight from the browser using the public anon key. The public forms use no API routes or server actions.
 - **Demo mode:** if `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are missing (copy `.env.example` to `.env.local`), `supabase` is `null`. `saveForm` then fakes success with `{ ok: true, demo: true }`, and the forms show a demo notice.
 - **Schema and RLS:** these are defined in `supabase/schema.sql`, which is run manually in the Supabase SQL editor. The tables are `admissions`, `donations` and `messages`. The `anon` role may **only insert**, with checks `status = 'Pending'` (admissions) and `verified = false` (donations). So:
   - never chain `.select()` after an insert, because anon has no read access;
   - don't send `status` or `verified` values other than the defaults;
   - if you add or rename a form field, update `schema.sql` as well.
 - Admission tracking numbers (`BWF-YY-NNNNN`) are generated client-side in `AdmissionForm`.
-- `.github/workflows/keep-alive.yml` pings `rest/v1/messages` every 3 days so the free Supabase project doesn't pause. Renaming that table breaks the workflow.
+- `.github/workflows/keep-alive.yml` pings `rest/v1/content_published` every 3 days so the free Supabase project doesn't pause (`messages` returns 401 to anon). Renaming that table breaks the workflow.
+
+### Admin panel (`/admin`)
+
+- `app/admin/` has its own root layout (English, noindex). Pages behind login are in `app/admin/(panel)/`; UI is in `components/admin/`, server code in `lib/admin/`. Labels are plain English with Urdu help through `UrduHelp`. Admin strings are inline, not in the content files.
+- **Every page and every server action calls `requireAdmin()` or `requireAdmin("owner")` first** (content sections use `guardSection`). `proxy.ts` is only a first filter; RLS is the real protection. Editors manage content; owners also manage admissions, donations, messages, payment details, users and the activity log.
+- `adminClient()` (`lib/admin/session.ts`) uses the logged-in user's httpOnly cookie. Never use the `service_role` key. The public client in `lib/supabase.ts` keeps no session, so public forms stay `anon` while an admin is logged in.
+- **Children's data:** never cache it, log it, or put it in a URL or page title. Searches go through RPCs (POST). CSV cells go through `csvCell` (formula injection).
+- **Publishing:** drafts are in `content_drafts` (with a `revision` for conflicts). The `publish_section` RPC writes a version and the live row, then `updateTag("content")` refreshes both languages. Payment also needs a password entered in the last 5 minutes, which the database checks. Restoring a version only creates a draft.
+- **Preview** uses Draft Mode, but drafts are shown only when the admin session is also valid (`lib/admin/drafts.ts`).
+- `supabase/admin.sql` holds the admin tables, RLS, RPCs, audit triggers and storage policies. Run it manually after `schema.sql`; keep it additive and safe to run again.
+- Next.js keeps earlier pages mounted but hidden, so use `useId()` for form field ids in admin components.
 
 ## Conventions
 
-- Code comments and the README are written in Roman Urdu for the maintainer. UI strings live in the content files (Urdu script in `ur.ts`, English in `en.ts`). Match the surrounding style.
+- Code comments and the README are written in Roman Urdu for the maintainer. Public UI strings live in the content files (Urdu script in `ur.ts`, English in `en.ts`). Match the surrounding style.
 - Use the `@/*` import alias, which maps to the repo root.

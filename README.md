@@ -20,6 +20,19 @@ dikhte hain magar data save nahi hota.
 
 ## 2) Text, number ya tasveer badalna
 
+**Asaan tareeqa: admin panel (`/admin`).** Client yahin se text, tasveerein, number,
+rang aur SEO badalta hai, code ko haath nahi lagana parta. Client ke liye guide:
+`ADMIN-GUIDE.md`. Panel ka setup: hissa 8.
+
+Neeche wali files **asal (default) text** hain. Website inhein tab dikhati hai jab
+Supabase band ho, ya wo hissa admin panel se kabhi publish na hua ho.
+
+> **Dhyan dein:** jo hissa admin panel se publish ho chuka hai, uska text yahan badalne se
+> website par NAHI badlega. Usay `/admin` se badlein.
+
+> **Bank / wallet number badle to `lib/content/shared.ts` mein bhi badlein.** Warna Supabase
+> band hone par website purana account number dikha sakti hai.
+
 Website do zabanon mein hai: **English** (pehle khulti hai) aur **Urdu**.
 Har safhe ke upar "اردو" / "English" ka button hai.
 
@@ -28,7 +41,7 @@ Har safhe ke upar "اردو" / "English" ka button hai.
 - **Phone, email, bank account, Easypaisa / JazzCash:** `lib/content/shared.ts`
   (ye dono zabanon mein ek jaise hain, is liye sirf ek jagah likhe hain)
 
-Sirf yahi teen files kholni hain, baqi code ko chhedne ki zaroorat nahi.
+Text ke liye sirf yahi teen files hain, baqi code ko chhedne ki zaroorat nahi.
 
 - **Ek jumla badalna ho** to `en.ts` aur `ur.ts` dono mein badlein, warna ek zaban
   mein purana text reh jayega. Dono files ki shakal (naam aur tarteeb) bilkul ek jaisi hai:
@@ -86,9 +99,7 @@ agar visitor ne pehle Urdu chuni thi.
 5. Apne computer par `.env.example` ki copy bana kar naam `.env.local` rakhein
    aur ye do values usmein paste karein.
 
-**Data kahan dekhein:** Supabase dashboard > **Table Editor** > `admissions` /
-`donations` / `messages`. Dakhla approve karne ke liye `status` column mein
-`Approved` / `Rejected` likh dein.
+**Data kahan dekhein:** admin panel (`/admin`) mein Admissions, Donations aur Messages.
 
 ## 5) Vercel par website live karna
 
@@ -121,6 +132,9 @@ Actions > New repository secret**:
 Phir **Actions** tab > "Supabase keep-alive" > **Run workflow** dabakar check
 karein ke hara (✓) nishan aata hai.
 
+Ye tabhi chalta hai jab `supabase/admin.sql` chal chuki ho aur nayi `keep-alive.yml`
+**`main` branch** mein ho (GitHub schedule sirf main se chalata hai).
+
 ## 7) Domain lagana (baqitullah.org waghera)
 
 1. Namecheap se domain khareedein.
@@ -130,3 +144,21 @@ karein ke hara (✓) nishan aata hai.
    Domain List > Manage > **Advanced DNS** mein daal dein.
 4. 10 minute se kuch ghante mein domain chal jayega, SSL (https) Vercel khud lagata hai.
    (Vercel jo values screen par dikhaye, wahi istemal karein.)
+
+## 8) Admin panel (`/admin`) ka setup
+
+1. Supabase > **SQL Editor** > `supabase/admin.sql` poori paste karein > **Run**.
+   (Dobara chalane se nuqsan nahi hota.)
+2. **Authentication > Sign In / Providers** > "Allow new users to sign up" = **OFF**.
+3. Pehla owner: `admin.sql` ke shuru mein likhe steps 2 aur 3.
+4. **Password reset ki email** (iske baghair "Forgot password" kaam nahi karega):
+   - **Authentication > URL Configuration**: Site URL = live website ka pata.
+     Redirect URLs mein `https://AAP-KA-DOMAIN/admin/new-password` daalein.
+   - **Authentication > Emails > Reset password** template ka link ye rakhein:
+     `{{ .SiteURL }}/admin/new-password?token_hash={{ .TokenHash }}&type=recovery`
+   - Supabase ki apni email service sirf testing ke liye hai. Asal istemal ke liye
+     **SMTP Settings** mein apni email service lagayein.
+5. Naya admin: Supabase > Authentication > Users > **Add user** ("Auto Confirm User" ON),
+   phir `/admin/users` mein us email ko Editor ya Owner banayein.
+
+`service_role` key is website mein kahin nahi chahiye. Usay Vercel ya code mein **na** daalein.

@@ -633,6 +633,19 @@ const contactPage: Content["contactPage"] = {
   faqs: { badge: "FAQs", title: "Frequently Asked Questions", highlight: "Questions" },
 };
 
+// GOOGLE (SEO): khali "" = safhe ka apna unwan aur jumla istemal hota hai.
+// Aam taur par ye admin panel > SEO se bhara jata hai.
+const seo: Content["seo"] = {
+  home: { title: "", description: "" },
+  about: { title: "", description: "" },
+  hostel: { title: "", description: "" },
+  activities: { title: "", description: "" },
+  gallery: { title: "", description: "" },
+  admission: { title: "", description: "" },
+  donate: { title: "", description: "" },
+  contact: { title: "", description: "" },
+};
+
 // Sab kuch ek jagah: website isi "en" ko parhti hai
 export const en: Content = {
   site,
@@ -671,4 +684,5 @@ export const en: Content = {
   admissionPage,
   donatePage,
   contactPage,
+  seo,
 };

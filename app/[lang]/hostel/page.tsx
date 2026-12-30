@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { Button, CheckList, Icon, PageHero, Photo, SectionTitle } from "@/components/ui";
-import { loadContent } from "@/lib/content";
-import { alternatesFor, localize } from "@/lib/i18n";
+import { loadAlt, loadContent } from "@/lib/content";
+import { pageMeta } from "@/lib/content/seo";
+import { localize } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/hostel">): Promise<Metadata> {
   const { lang, t } = await loadContent(params);
-  return { title: t.hostelPage.metaTitle, description: t.hostelPage.hero.text, alternates: alternatesFor(lang, "/hostel") };
+  return pageMeta(lang, t, "hostel", { title: t.hostelPage.metaTitle, description: t.hostelPage.hero.text });
 }
 
 export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">) {
   const { lang, t } = await loadContent(params);
+  const alt = await loadAlt(lang);
   const { facilities, features, hostelActivities, hostelPage } = t;
   const { hero, system, medical } = hostelPage;
   const fac = hostelPage.facilities;
@@ -33,9 +35,9 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
           <CheckList items={hostelActivities} cols={2} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Photo src={system.images[0]} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={system.images[1]} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={system.images[2]} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
+          <Photo src={system.images[0]} alt={alt(system.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
+          <Photo src={system.images[1]} alt={alt(system.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
+          <Photo src={system.images[2]} alt={alt(system.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
         </div>
       </section>
 
@@ -61,7 +63,7 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
           </div>
           <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {fac.images.map((src) => (
-              <Photo key={src} src={src} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 25vw" />
+              <Photo key={src} src={src} alt={alt(src)} className="aspect-[4/3]" sizes="(max-width: 768px) 50vw, 25vw" />
             ))}
           </div>
         </div>
@@ -70,9 +72,9 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
       {/* Medical */}
       <section className="container-x grid items-center gap-12 py-20 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-3">
-          <Photo src={medical.images[0]} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
-          <Photo src={medical.images[1]} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={medical.images[2]} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
+          <Photo src={medical.images[0]} alt={alt(medical.images[0])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
+          <Photo src={medical.images[1]} alt={alt(medical.images[1])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
+          <Photo src={medical.images[2]} alt={alt(medical.images[2])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
         </div>
         <div>
           <SectionTitle badge={medical.badge} title={medical.title} highlight={medical.highlight} text={medical.text} />
