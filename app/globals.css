@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   WEBSITE KE RANG (colors) AUR FONTS
+   Yahan rang badlenge to poori website badal jaye gi.
+   Istemal ki misal: bg-brand-900, text-crimson-600, border-brand-200
+   ===================================================================== */
+@theme {
+  /* Teal: gehre se halke tak */
+  --color-brand-950: #073a44; /* footer ki sab se neeche wali patti */
+  --color-brand-900: #0b4f5c; /* gehra teal: dark sections, footer, bank card */
+  --color-brand-800: #0a6670; /* chhoti teal likhai (halke background par) */
+  --color-brand-700: #0e7c86; /* teal: links, icons, rangeen lafz */
+  --color-brand-500: #14b8a6; /* halka turquoise: sirf sajawat (likhai ke liye nahi) */
+  --color-brand-200: #bfe0dd; /* cards ki patli border */
+  --color-brand-100: #d6ecea;
+  --color-brand-50: #e6f3f2; /* pill badge ka background */
+
+  /* Crimson: "عطیہ دیں" aur sab bare (primary) buttons */
+  --color-crimson-600: #c2185b;
+  --color-crimson-700: #a3134c; /* button par mouse le jane par */
+
+  /* Sunehra (gold): gehre background par rangeen lafz */
+  --color-gold-300: #f3d98b;
+  --color-gold-100: #fbf3d9; /* halka peela notice box */
+
+  --color-mint: #eef6f5; /* page ka background */
+  --color-ink: #1f2937; /* aam likhai */
+  --color-muted: #4b5563; /* halki likhai */
+
+  --radius-btn: 10px; /* buttons ke kone: "rounded-btn" */
+
+  /* Fonts. Angrezi safhe: sab Inter. Urdu safhe: neeche "html[lang="ur"]" wala hissa dekhein. */
+  --font-sans: var(--font-inter), system-ui, sans-serif; /* aam likhai */
+  --font-display: var(--font-inter), system-ui, sans-serif; /* bare unwan */
+  --font-latin: var(--font-inter), system-ui, sans-serif; /* angrezi aur numbers: Inter */
+  --font-urdu: var(--font-nastaliq), var(--font-naskh), serif; /* angrezi safhe par chhote Urdu lafz (jaise "اردو") */
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Urdu safhe: sari likhai Noto Nastaliq Urdu mein.
+     Nastaliq mein number aur angrezi huroof nahi hote, wo khud Inter mein aa jate hain. */
+  html[lang="ur"] {
+    --font-sans: var(--font-nastaliq), var(--font-inter), var(--font-naskh), serif;
+    --font-display: var(--font-nastaliq), var(--font-inter), var(--font-naskh), serif;
+  }
+
+  body {
+    background: var(--color-mint);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    /* Kinaron par lagi sajawat (doodles) se side scroll na bane */
+    overflow-x: clip;
+  }
+  /* Nastaliq ke huroof upar neeche lambe hote hain: lines ke beech zyada jagah */
+  html[lang="ur"] body {
+    line-height: 2.1;
+  }
+  /* Tailwind ke text-sm, text-lg waghera apni chhoti line-height (1.3 - 1.5) lagate hain.
+     Urdu likhai par ye 2 ho jati hai. Angrezi / numbers (.latin, .font-latin) aur Arabic is se bahar. */
+  html[lang="ur"] :not(.latin, .latin *, .font-latin, .font-latin *, [lang="ar"], [lang="ar"] *) {
+    --tw-leading: 2;
+  }
+
+  /* Quran / hadith ki Arabic: Noto Naskh (dono zabanon mein) */
+  [lang="ar"] {
+    font-family: var(--font-naskh), serif;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* Keyboard (Tab) se chalane walon ke liye saaf nishan */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-700);
+    outline-offset: 2px;
+  }
+  /* Gehre (dark) hisson mein focus ka nishan sunehra */
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold-300);
+  }
+
+  /* Jo log animation band rakhte hain un ke liye harkat kam */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Bare unwan (headings). Angrezi: mota aur ghana. Urdu (Nastaliq): upar neeche zyada jagah. */
+  .font-display {
+    font-weight: 800;
+    line-height: 1.15;
+    --tw-leading: 1.15; /* text-3xl waghera ki apni line-height ki jagah */
+    letter-spacing: -0.015em;
+  }
+  html[lang="ur"] .font-display {
+    font-weight: 700;
+    line-height: 1.8;
+    --tw-leading: 1.8;
+    letter-spacing: normal;
+  }
+
+  /* Angrezi likhai / numbers: Inter font, baen se dayen (LTR) */
+  .latin {
+    font-family: var(--font-latin);
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .container-x {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Forms */
+  .field label {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--color-brand-200);
+    background: #fff;
+    border-radius: 10px;
+    padding: 0.6rem 0.85rem;
+    font: inherit;
+    line-height: 1.6;
+  }
+  /* Urdu forms ke khane (input): Nastaliq bohat lamba hai, is liye yahan Naskh */
+  html[lang="ur"] .field :is(input, select, textarea) {
+    font-family: var(--font-naskh), var(--font-inter), serif;
+  }
+  html[lang="ur"] .field :is(input, select, textarea).latin {
+    font-family: var(--font-latin);
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--color-brand-700);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+
+  /* Gehre hisson par halke nuqte (dots) wala pattern */
+  .pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+}
