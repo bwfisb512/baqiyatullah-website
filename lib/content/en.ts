@@ -153,12 +153,14 @@ const features: Content["features"] = [
 
 const admission: Content["admission"] = {
   steps: ["Written test", "Interview", "Training workshop"],
-  documents: [
-    "Previous school certificate",
-    "Photocopy of the candidate's B-Form",
-    "Photocopy of the father's CNIC and his death certificate",
-    "4 recent passport-size photographs",
-    "Verification / endorsement letter from the local Imam-e-Juma",
+  // Kaghazi form (PDF) ke "Compulsory Documents" wali fehrist
+  requiredDocuments: [
+    "Mark sheet of the last class",
+    "4 recent passport size photos",
+    "School leaving certificate",
+    "Student's CNIC / B-Form",
+    "Father's death certificate (if applicable)",
+    "Guardian's CNIC",
   ],
 };
 
@@ -313,6 +315,12 @@ const labels: Content["labels"] = {
   switchToHint: "View this page in Urdu",
 };
 
+// Atiye ki dawat: 4 safhon ke aakhir ke qareeb, aur "title" mobile ki neeche wali patti mein bhi
+const donateCta: Content["donateCta"] = {
+  title: "Sponsor an orphan's education",
+  text: "Your donation supports a child's education, food and accommodation.",
+};
+
 const footer: Content["footer"] = {
   ctaTitle: "Would you like to give an orphan a bright future?",
   ctaHighlight: "bright future",
@@ -343,33 +351,90 @@ const forms: Content["forms"] = {
   sending: "Sending...",
   demoNote: "(Demo mode: the database is not connected yet, so this data was not saved)",
   admission: {
+    // Zaroori khane ka * form khud lagata hai: yahan na likhein
     studentInfo: "Student Information",
-    studentName: "Student's Name *",
-    fatherName: "Father's Name *",
+    studentName: "Full Name",
+    fatherName: "Father's Name",
     dateOfBirth: "Date of Birth",
-    fatherStatus: "Father's Status *",
+    nationality: "Nationality",
+    nationalityDefault: "Pakistani",
+    bForm: "B-Form Number",
+    fatherAlive: "Is your father alive?",
+    // Yes = pehle se maujood "hayat" wali value, No = "wafat" wali. Values NA badlein.
+    fatherAliveOptions: [
+      { value: "حیات (نادار / مستحق)", label: "Yes" },
+      { value: "وفات پا چکے", label: "No" },
+    ],
+    // Sirf admin panel mein purani darkhwastein dikhane ke liye
     fatherStatusOptions: [
       { value: "شہید", label: "Martyred (Shaheed)" },
       { value: "وفات پا چکے", label: "Deceased" },
       { value: "حیات (نادار / مستحق)", label: "Living (needy / deserving)" },
     ],
-    currentClass: "Current Class",
-    currentClassPlaceholder: "e.g. Class 6",
-    previousSchool: "Previous School / Madrasa",
-    guardianInfo: "Guardian Information",
-    guardianName: "Guardian's Name *",
-    guardianRelation: "Relationship to Student",
-    guardianRelationPlaceholder: "e.g. mother, uncle",
-    guardianPhone: "Phone / WhatsApp Number *",
-    guardianCnic: "CNIC Number",
-    address: "Full Address",
-    notes: "Anything Else",
-    note: "Note: Please bring the admission documents (certificate, B-Form, CNIC, photographs and verification letter) on the day of the interview. Children's information is kept completely confidential.",
+    applyingClass: "Class Applying For",
+    classOptions: [
+      { value: "5th", label: "Class 5th" },
+      { value: "6th", label: "Class 6th" },
+    ],
+    testCentre: "Entry Test Centre",
+    centreOptions: [
+      { value: "Skardu", label: "Skardu" },
+      { value: "Gilgit", label: "Gilgit" },
+      { value: "Parachinar", label: "Parachinar" },
+      { value: "Kohat", label: "Kohat" },
+      { value: "BWF Islamabad", label: "BWF Islamabad" },
+    ],
+    guardianInfo: "Guardian and Contact",
+    guardianName: "Guardian's Name",
+    guardianHelp: "Required if the father is not alive.",
+    contactNumber: "Contact Number",
+    whatsappNumber: "WhatsApp Number",
+    sameAsContact: "Same as contact number",
+    address: "Home Address",
+    paymentInfo: "Registration Fee",
+    feeLabel: "Fee to pay",
+    feeAmount: "Rs. 500",
+    paymentText: "Send the fee to either account below, then upload the receipt in the next part.",
+    transactionId: "Transaction ID",
+    uploadsInfo: "Upload Documents",
+    uploadsText: "One file for each, up to 10 MB. You can take a clear photo with your phone.",
+    receipt: "Payment Receipt",
+    deathCertificate: "Father's Death Certificate",
+    photo: "Passport Size Photo",
+    guardianCnicFile: "Parent or Caretaker CNIC",
+    optional: "optional",
+    fileTypes: "JPG, PNG or PDF",
+    photoTypes: "JPG or PNG only",
+    chooseFile: "Choose file",
+    removeFile: "Remove",
+    preparing: "Preparing file...",
+    uploading: "Uploading",
+    uploaded: "Uploaded",
+    declarationInfo: "Declaration",
+    declaration: "I declare that all the information in this form is correct to the best of my knowledge. My application may be cancelled if the information is false.",
+    bringNote: "Note: On the day of the entry test, please bring the signed paper form and your documents to the test centre you selected. Children's information is kept completely confidential.",
+    errors: {
+      required: "Please fill this in.",
+      choose: "Please choose one.",
+      date: "Please enter a correct date of birth.",
+      bForm: "The B-Form number must have 13 digits.",
+      phone: "Please enter a correct phone number, for example 0300 1234567.",
+      fileMissing: "Please upload this file.",
+      fileType: "Only JPG, PNG or PDF files can be uploaded.",
+      photoType: "Only JPG or PNG photos can be uploaded.",
+      fileSize: "This file is too large. The limit is 10 MB.",
+      upload: "This file could not be uploaded. Please check your internet and try again.",
+      declaration: "Please tick this box to continue.",
+    },
+    checkFields: "Please correct the marked answers above.",
+    uploadFailed: "Some files could not be uploaded, so your application has not been sent yet. Your answers are still here. Please try again.",
     error: "Sorry, the form could not be sent. Please try again or contact us by phone.",
     submit: "Submit Application",
     successTitle: "Your application has been received",
     successText: "Here is your tracking number. Please keep it safe:",
-    successNext: "Our team will contact you soon with the date of the written test and interview.",
+    successWrite: "Please write this tracking number on your printed form.",
+    successCentre: "Your entry test centre:",
+    successBring: "Our team will contact you with the date of the entry test. On that day, come to this centre and bring the signed form and your documents.",
   },
   donation: {
     name: "Your Name *",
@@ -569,6 +634,23 @@ const admissionPage: Content["admissionPage"] = {
     text: "Admissions are open for children of martyrs, orphans and needy children. Fill in the form below and our team will contact you.",
     image: "/images/admission-test2.jpg",
   },
+  info: {
+    title: "Important Information",
+    items: [
+      "Admission is open for Class 5th and Class 6th only.",
+      "Registration fee is Rs. 500.",
+      "Applicants must appear at their selected entry test centre.",
+      "Orphan and talented students may receive free education if they qualify on merit in the entry test and interview.",
+      "Supporting documents and the payment receipt must be uploaded where applicable.",
+      "Incorrect information may lead to rejection of the application.",
+    ],
+  },
+  // PDF: public/forms/admission-form.pdf
+  paper: {
+    title: "Paper Admission Form",
+    text: "Download and print this form, fill it in by hand, and bring the signed hard copy with you on the day of the entry test, along with your documents.",
+    button: "Download Admission Form (PDF)",
+  },
   process: {
     badge: "Admission Process",
     title: "Admission Procedure",
@@ -673,6 +755,7 @@ export const en: Content = {
   faqs,
   hadith,
   labels,
+  donateCta,
   footer,
   banner,
   forms,

@@ -1,7 +1,8 @@
 -- =====================================================================
 --  BWF ADMIN PANEL ka database
 --
---  PEHLE "schema.sql" chali honi chahiye. Phir:
+--  PEHLE "schema.sql" chali honi chahiye (purane database par us ke bajaye
+--  "admission-update.sql"). Phir:
 --  Supabase dashboard > SQL Editor > New query > ye poori file paste
 --  karein > "Run". Dobara chalane se koi nuqsan nahi hota.
 --
@@ -552,6 +553,30 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
       limit least(greatest(coalesce(p_limit, 25), 1), 5000) offset greatest(coalesce(p_offset, 0), 0)) p), '[]'::jsonb));
 $$;
 
+-- Class aur test centre ke filter ke sath. Purani search_admissions waisi hi hai, taa ke
+-- pehle se live admin panel bhi chalta rahe.
+create or replace function public.search_admission_forms(
+  p_query text default '', p_status text default null, p_from date default null, p_to date default null,
+  p_class text default null, p_centre text default null,
+  p_limit integer default 25, p_offset integer default 0)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  with hits as (
+    select a.* from public.admissions a
+    where (p_status is null or a.status = p_status)
+      and (p_class is null or a.applying_class = p_class)
+      and (p_centre is null or a.test_centre = p_centre)
+      and (p_from is null or a.created_at >= p_from::timestamp at time zone 'Asia/Karachi')
+      and (p_to is null or a.created_at < (p_to + 1)::timestamp at time zone 'Asia/Karachi')
+      and (btrim(coalesce(p_query, '')) = '' or position(lower(btrim(p_query)) in lower(concat_ws(' ',
+        a.tracking_no, a.student_name, a.father_name, a.guardian_name, a.guardian_phone, a.whatsapp_no))) > 0)
+  )
+  select jsonb_build_object(
+    'total', (select count(*) from hits),
+    'rows', coalesce((select jsonb_agg(to_jsonb(p) order by p.id desc) from (
+      select * from hits order by id desc
+      limit least(greatest(coalesce(p_limit, 25), 1), 5000) offset greatest(coalesce(p_offset, 0), 0)) p), '[]'::jsonb));
+$$;
+
 create or replace function public.search_donations(
   p_query text default '', p_verified boolean default null, p_type text default null,
   p_from date default null, p_to date default null,
@@ -625,6 +650,7 @@ revoke all on function
   public.admin_remove(uuid),
   public.publish_section(text, integer),
   public.search_admissions(text, text, date, date, integer, integer),
+  public.search_admission_forms(text, text, date, date, text, text, integer, integer),
   public.search_donations(text, boolean, text, date, date, integer, integer),
   public.search_messages(text, text, integer, integer),
   public.admin_counts(),
@@ -636,6 +662,7 @@ grant execute on function
   public.admin_remove(uuid),
   public.publish_section(text, integer),
   public.search_admissions(text, text, date, date, integer, integer),
+  public.search_admission_forms(text, text, date, date, text, text, integer, integer),
   public.search_donations(text, boolean, text, date, date, integer, integer),
   public.search_messages(text, text, integer, integer),
   public.admin_counts(),
@@ -664,6 +691,37 @@ create policy "site-media admin insert" on storage.objects for insert to authent
 drop policy if exists "site-media admin delete" on storage.objects;
 create policy "site-media admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'site-media' and (select private.is_admin()));
+
+-- =====================================================================
+--  8) DAKHLE KE DOCUMENTS (Storage): PRIVATE, JPG / PNG / PDF, 10 MB tak
+--     Bachon ka hassas data: ye bucket kabhi public na karein.
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('admission-documents', 'admission-documents', false, 10485760, array['image/jpeg', 'image/png', 'application/pdf'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- Website (anon) sirf NAYI file daal sakti hai, aur sirf is shakal mein: random-uuid/receipt.jpg
+-- anon ke liye select / update / delete ki koi policy nahi: na dekhna, na list, na badalna, na mitana.
+drop policy if exists "admission-documents website insert" on storage.objects;
+create policy "admission-documents website insert" on storage.objects for insert to anon
+  with check (bucket_id = 'admission-documents'
+    and name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/(photo\.(jpg|png)|(receipt|death-certificate|guardian-cnic)\.(jpg|png|pdf))$');
+-- Dekhna: sirf owner. Editor aur aam login walon ke liye kuch nahi.
+drop policy if exists "admission-documents owner read" on storage.objects;
+create policy "admission-documents owner read" on storage.objects for select to authenticated
+  using (bucket_id = 'admission-documents' and (select private.is_owner()));
+
+-- Do pakke taale (restrictive): kal ko koi khuli policy ghalti se ban jaye (jaise dashboard se
+-- "sab files parh sakte hain") tab bhi ye documents band rehte hain. Doosre buckets par asar nahi.
+drop policy if exists "admission-documents lock anon" on storage.objects;
+create policy "admission-documents lock anon" on storage.objects as restrictive for select to anon
+  using (bucket_id <> 'admission-documents');
+drop policy if exists "admission-documents lock login" on storage.objects;
+create policy "admission-documents lock login" on storage.objects as restrictive for select to authenticated
+  using (bucket_id <> 'admission-documents' or (select private.is_owner()));
 
 commit;
 

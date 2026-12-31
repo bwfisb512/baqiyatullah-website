@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdmissionDetail from "@/components/admin/AdmissionDetail";
-import { Card, PageTitle } from "@/components/admin/ui";
+import DocumentButton from "@/components/admin/DocumentButton";
+import { Card, PageTitle, UrduHelp } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDate } from "@/lib/admin/format";
 import { adminClient } from "@/lib/admin/session";
+import { documentKinds, type DocumentKind } from "@/lib/admission";
 import { loadContent } from "@/lib/content";
 
 // Unwan mein bache ka naam nahi: browser ki history mein bhi na jaye
@@ -25,9 +27,28 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
   const { t } = await loadContent(Promise.resolve({ lang: "en" }));
   const fatherStatus = t.forms.admission.fatherStatusOptions.find((o) => o.value === a.father_status)?.label ?? a.father_status;
 
+  // Path browser ko nahi jata, sirf ye ke document hai ya nahi
+  const documents = (Object.keys(documentKinds) as DocumentKind[]).map((kind) => ({ kind, title: documentKinds[kind].title, given: !!a[documentKinds[kind].column] }));
+
+  // Purane form ke khane sirf tab jab un mein kuch ho
+  const old = (rows: [string, string | null][]) => rows.filter(([, v]) => v);
   const groups: { title: string; rows: [string, string | null][] }[] = [
-    { title: "Student", rows: [["Name", a.student_name], ["Father's name", a.father_name], ["Father's status", fatherStatus], ["Date of birth", a.date_of_birth], ["Current class", a.current_class], ["Previous school", a.previous_school]] },
-    { title: "Guardian", rows: [["Name", a.guardian_name], ["Relationship", a.guardian_relation], ["Phone", a.guardian_phone], ["CNIC", a.guardian_cnic], ["Address", a.address], ["Notes from the form", a.notes]] },
+    {
+      title: "Student",
+      rows: [
+        ["Name", a.student_name], ["Father's name", a.father_name], ["Father's status", fatherStatus], ["Date of birth", a.date_of_birth],
+        ["Nationality", a.nationality], ["B-Form number", a.b_form_no], ["Class applying for", a.applying_class], ["Entry test centre", a.test_centre],
+        ...old([["Current class (old form)", a.current_class], ["Previous school (old form)", a.previous_school]]),
+      ],
+    },
+    {
+      title: "Guardian and contact",
+      rows: [
+        ["Name", a.guardian_name], ["Relationship", a.guardian_relation], ["Contact number", a.guardian_phone], ["WhatsApp", a.whatsapp_no], ["Address", a.address],
+        ...old([["CNIC (old form)", a.guardian_cnic], ["Notes (old form)", a.notes]]),
+      ],
+    },
+    { title: "Fee and declaration", rows: [["Transaction ID", a.transaction_id], ["Declaration accepted", a.declaration_accepted ? "Yes" : null]] },
   ];
   return (
     <>
@@ -48,6 +69,18 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
               </dl>
             </Card>
           ))}
+          <Card>
+            <h2 className="mb-1 text-lg font-bold">Documents</h2>
+            <UrduHelp>یہ بچوں کی نجی دستاویزات ہیں۔ لنک صرف ایک منٹ چلتا ہے، اسے کسی کو نہ بھیجیں۔</UrduHelp>
+            <ul className="mt-3 grid gap-3">
+              {documents.map((d) => (
+                <li key={d.kind} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-mint p-3">
+                  <span className="font-semibold">{d.title}</span>
+                  {d.given ? <DocumentButton id={a.id} kind={d.kind} title={d.title} /> : <span className="text-sm text-muted">Not given</span>}
+                </li>
+              ))}
+            </ul>
+          </Card>
           <p className="text-sm text-muted">Received {formatDate(a.created_at)}</p>
         </div>
         <AdmissionDetail key={`${a.id}-${a.status}`} id={a.id} status={a.status} notes={notes.data} />

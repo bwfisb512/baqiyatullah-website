@@ -21,7 +21,7 @@ export default function Footer({ lang, t, logo }: { lang: Lang; t: Content; logo
             </h2>
             <Link
               href={link(footer.ctaHref)}
-              className="relative inline-flex shrink-0 items-center gap-2 rounded-btn bg-crimson-600 px-7 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-crimson-700"
+              className="donate-link relative inline-flex shrink-0 items-center gap-2 rounded-btn bg-crimson-600 px-7 py-3 font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-crimson-700"
             >
               <HeartIcon /> {footer.ctaButton}
             </Link>

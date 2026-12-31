@@ -2,16 +2,17 @@
 // Dakhle, atiyat aur paigham: sirf owner. Yahan bachon ka zaati data hai:
 // na cache hota hai, na console mein likha jata hai, na URL mein aata hai (talash bhi POST se).
 import { refresh } from "next/cache";
+import { documentKinds, documentsBucket, type DocumentKind } from "@/lib/admission";
 import { requireAdmin } from "./auth";
 import { toCsv } from "./csv";
 import { pageSize, statuses } from "./format";
 import { adminClient } from "./session";
 
 export type Result = { ok?: string; error?: string };
-export type Filters = { query?: string; status?: string; verified?: string; type?: string; view?: string; from?: string; to?: string; page?: number };
+export type Filters = { query?: string; status?: string; verified?: string; type?: string; view?: string; applyClass?: string; centre?: string; from?: string; to?: string; page?: number };
 export type Page<T> = { rows: T[]; total: number };
 
-export type AdmissionRow = { id: number; created_at: string; tracking_no: string; student_name: string; father_name: string; guardian_phone: string; status: string };
+export type AdmissionRow = { id: number; created_at: string; tracking_no: string; student_name: string; father_name: string; guardian_phone: string; status: string; applying_class: string | null; test_centre: string | null };
 export type DonationRow = {
   id: number; created_at: string; donor_name: string; phone: string; email: string | null; city: string | null; donation_type: string;
   amount: number | null; method: string | null; reference: string | null; message: string | null; verified: boolean;
@@ -26,7 +27,14 @@ const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test
 const goodId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
 const offset = (f: Filters) => (Number.isSafeInteger(f?.page) && f.page! > 0 ? Math.min(f.page!, 100000) * pageSize : 0);
 
-const admissionArgs = (f: Filters) => ({ p_query: str(f?.query), p_status: str(f?.status) || null, p_from: day(f?.from), p_to: day(f?.to) });
+const admissionArgs = (f: Filters) => ({
+  p_query: str(f?.query),
+  p_status: str(f?.status) || null,
+  p_class: str(f?.applyClass) || null,
+  p_centre: str(f?.centre) || null,
+  p_from: day(f?.from),
+  p_to: day(f?.to),
+});
 const donationArgs = (f: Filters) => ({
   p_query: str(f?.query),
   p_verified: f?.verified === "yes" ? true : f?.verified === "no" ? false : null,
@@ -38,11 +46,11 @@ const donationArgs = (f: Filters) => ({
 export async function searchAdmissions(f: Filters): Promise<Page<AdmissionRow>> {
   await requireAdmin("owner");
   const db = await adminClient();
-  const { data, error } = await db.rpc("search_admissions", { ...admissionArgs(f), p_limit: pageSize, p_offset: offset(f) });
-  if (error) throw new Error(`search_admissions ${error.code}`);
+  const { data, error } = await db.rpc("search_admission_forms", { ...admissionArgs(f), p_limit: pageSize, p_offset: offset(f) });
+  if (error) throw new Error(`search_admission_forms ${error.code}`);
   // Fehrist mein sirf zaroori khane jate hain (CNIC, pata waghera nahi)
-  const rows = (data.rows as AdmissionRow[]).map(({ id, created_at, tracking_no, student_name, father_name, guardian_phone, status }) => ({
-    id, created_at, tracking_no, student_name, father_name, guardian_phone, status,
+  const rows = (data.rows as AdmissionRow[]).map(({ id, created_at, tracking_no, student_name, father_name, guardian_phone, status, applying_class, test_centre }) => ({
+    id, created_at, tracking_no, student_name, father_name, guardian_phone, status, applying_class, test_centre,
   }));
   return { rows, total: data.total };
 }
@@ -71,6 +79,19 @@ export async function setAdmissionStatus(id: number, status: string): Promise<Re
   if (error || !data.length) return { error: failed };
   refresh();
   return { ok: "The status was saved." };
+}
+
+// Document dekhna: 60 second chalne wala link. Editor yahan bhi rukta hai aur Storage ki RLS mein bhi.
+export async function openDocument(id: number, kind: DocumentKind): Promise<{ url?: string; error?: string }> {
+  await requireAdmin("owner");
+  if (!goodId(id) || typeof kind !== "string" || !Object.hasOwn(documentKinds, kind)) return { error: failed };
+  const { column } = documentKinds[kind];
+  const db = await adminClient();
+  const { data, error } = await db.from("admissions").select(column).eq("id", id).maybeSingle<Record<string, string | null>>();
+  const path = data?.[column];
+  if (error || !path) return { error: failed };
+  const signed = await db.storage.from(documentsBucket).createSignedUrl(path, 60);
+  return signed.error ? { error: "This document could not be opened. It may have been removed." } : { url: signed.data.signedUrl };
 }
 
 export async function addAdmissionNote(id: number, note: string): Promise<Result> {
@@ -122,7 +143,7 @@ export async function exportCsv(kind: "admissions" | "donations", f: Filters): P
   const db = await adminClient();
   const rows: Record<string, unknown>[] = [];
   for (;;) {
-    const { data, error } = await db.rpc(`search_${kind}`, { ...(kind === "admissions" ? admissionArgs(f) : donationArgs(f)), p_limit: 2000, p_offset: rows.length });
+    const { data, error } = await db.rpc(kind === "admissions" ? "search_admission_forms" : "search_donations", { ...(kind === "admissions" ? admissionArgs(f) : donationArgs(f)), p_limit: 2000, p_offset: rows.length });
     if (error) return { error: failed };
     rows.push(...data.rows);
     if (!data.rows.length || rows.length >= data.total) break;
@@ -135,8 +156,9 @@ export async function exportCsv(kind: "admissions" | "donations", f: Filters): P
       kind === "admissions"
         ? [
             ["tracking_no", "Tracking number"], ["created_at", "Date"], ["status", "Status"], ["student_name", "Student"], ["father_name", "Father"],
-            ["date_of_birth", "Date of birth"], ["father_status", "Father's status"], ["current_class", "Class"], ["previous_school", "Previous school"],
-            ["guardian_name", "Guardian"], ["guardian_relation", "Relationship"], ["guardian_phone", "Phone"], ["guardian_cnic", "CNIC"], ["address", "Address"], ["notes", "Notes from the form"],
+            ["date_of_birth", "Date of birth"], ["nationality", "Nationality"], ["b_form_no", "B-Form number"],
+            ["father_status", "Father's status"], ["applying_class", "Class applying for"], ["test_centre", "Test centre"], ["current_class", "Current class (old form)"], ["previous_school", "Previous school"],
+            ["guardian_name", "Guardian"], ["guardian_relation", "Relationship"], ["guardian_phone", "Phone"], ["whatsapp_no", "WhatsApp"], ["guardian_cnic", "CNIC"], ["address", "Address"], ["transaction_id", "Transaction ID"], ["declaration_accepted", "Declaration accepted"], ["notes", "Notes from the form"],
           ]
         : [
             ["id", "Number"], ["created_at", "Date"], ["verified", "Verified"], ["donor_name", "Donor"], ["phone", "Phone"], ["email", "Email"], ["city", "City"],

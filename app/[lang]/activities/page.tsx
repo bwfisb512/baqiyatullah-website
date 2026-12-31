@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Button, PageHero, Photo, SectionTitle } from "@/components/ui";
+import { Button, DonateCta, PageHero, Photo, SectionTitle } from "@/components/ui";
 import { loadAlt, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
@@ -105,7 +105,7 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
           ))}
         </div>
         <div className="mt-10 text-center">
-          <Button href={localize(lang, "/donate")} icon="heart">
+          <Button href={localize(lang, "/donate")} variant="donate" icon="heart">
             {future.button}
           </Button>
         </div>
@@ -122,6 +122,8 @@ export default async function ActivitiesPage({ params }: PageProps<"/[lang]/acti
           </div>
         </div>
       </section>
+
+      <DonateCta text={t.donateCta} button={t.labels.donate} href={localize(lang, "/donate")} />
     </>
   );
 }

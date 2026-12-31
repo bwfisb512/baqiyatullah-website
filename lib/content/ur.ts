@@ -154,12 +154,14 @@ const features = [
 
 const admission = {
   steps: ["تحریری ٹیسٹ", "انٹرویو", "تربیتی ورکشاپ"],
-  documents: [
-    "سابقہ تعلیمی سرٹیفکیٹ",
-    "امیدوار کے ب-فارم کی فوٹو کاپی",
-    "والد کے قومی شناختی کارڈ کی فوٹو کاپی اور ڈیتھ سرٹیفکیٹ (Death Certificate)",
+  // Kaghazi form (PDF) ke "Compulsory Documents" wali fehrist
+  requiredDocuments: [
+    "گزشتہ جماعت کی مارک شیٹ",
     "4 عدد حالیہ پاسپورٹ سائز تصاویر",
-    "مقامی امامِ جمعہ کا تصدیق نامہ / تائید نامہ",
+    "سکول چھوڑنے کا سرٹیفکیٹ",
+    "طالب علم کا شناختی کارڈ / ب-فارم",
+    "والد کا ڈیتھ سرٹیفکیٹ (اگر لاگو ہو)",
+    "سرپرست کا شناختی کارڈ",
   ],
 };
 
@@ -315,6 +317,12 @@ const labels = {
   switchToHint: "یہ صفحہ انگریزی میں دیکھیں",
 };
 
+// Atiye ki dawat: 4 safhon ke aakhir ke qareeb, aur "title" mobile ki neeche wali patti mein bhi
+const donateCta = {
+  title: "ایک یتیم بچے کی تعلیم کی کفالت کریں",
+  text: "آپ کا عطیہ ایک بچے کی تعلیم، خوراک اور رہائش میں مدد کرتا ہے۔",
+};
+
 // Footer: sab se upar wali patti (CTA) aur columns ke unwan
 const footer = {
   ctaTitle: "کیا آپ کسی یتیم بچے کا مستقبل روشن کرنا چاہتے ہیں؟",
@@ -347,33 +355,90 @@ const forms = {
   sending: "بھیجا جا رہا ہے...",
   demoNote: "(ڈیمو موڈ: ابھی ڈیٹا بیس منسلک نہیں، اس لیے ڈیٹا محفوظ نہیں ہوا)",
   admission: {
+    // Zaroori khane ka * form khud lagata hai: yahan na likhein
     studentInfo: "طالب علم کی معلومات",
-    studentName: "طالب علم کا نام *",
-    fatherName: "والد کا نام *",
+    studentName: "طالب علم کا پورا نام",
+    fatherName: "والد کا نام",
     dateOfBirth: "تاریخِ پیدائش",
-    fatherStatus: "والد کی کیفیت *",
+    nationality: "قومیت",
+    nationalityDefault: "پاکستانی",
+    bForm: "ب-فارم نمبر",
+    fatherAlive: "کیا آپ کے والد حیات ہیں؟",
+    // Yes = pehle se maujood "hayat" wali value, No = "wafat" wali. Values NA badlein.
+    fatherAliveOptions: [
+      { value: "حیات (نادار / مستحق)" as const, label: "جی ہاں" },
+      { value: "وفات پا چکے" as const, label: "نہیں" },
+    ],
+    // Sirf admin panel mein purani darkhwastein dikhane ke liye
     fatherStatusOptions: [
       { value: "شہید" as const, label: "شہید" },
       { value: "وفات پا چکے" as const, label: "وفات پا چکے" },
       { value: "حیات (نادار / مستحق)" as const, label: "حیات (نادار / مستحق)" },
     ],
-    currentClass: "موجودہ جماعت (کلاس)",
-    currentClassPlaceholder: "مثلاً: ششم",
-    previousSchool: "سابقہ اسکول / مدرسہ",
-    guardianInfo: "سرپرست کی معلومات",
-    guardianName: "سرپرست کا نام *",
-    guardianRelation: "طالب علم سے رشتہ",
-    guardianRelationPlaceholder: "مثلاً: والدہ، چچا",
-    guardianPhone: "فون / واٹس ایپ نمبر *",
-    guardianCnic: "شناختی کارڈ نمبر",
-    address: "مکمل پتہ",
-    notes: "کوئی اور بات",
-    note: "نوٹ: داخلے کے لوازمات (سرٹیفکیٹ، ب-فارم، شناختی کارڈ، تصاویر اور تصدیق نامہ) انٹرویو کے دن ساتھ لائیں۔ بچوں کی معلومات مکمل طور پر رازداری میں رکھی جاتی ہیں۔",
+    applyingClass: "کس جماعت میں داخلہ چاہیے",
+    classOptions: [
+      { value: "5th" as const, label: "پنجم (5th)" },
+      { value: "6th" as const, label: "ششم (6th)" },
+    ],
+    testCentre: "داخلہ ٹیسٹ کا مرکز",
+    centreOptions: [
+      { value: "Skardu" as const, label: "سکردو" },
+      { value: "Gilgit" as const, label: "گلگت" },
+      { value: "Parachinar" as const, label: "پاراچنار" },
+      { value: "Kohat" as const, label: "کوہاٹ" },
+      { value: "BWF Islamabad" as const, label: "بی ڈبلیو ایف اسلام آباد" },
+    ],
+    guardianInfo: "سرپرست اور رابطہ",
+    guardianName: "سرپرست کا نام",
+    guardianHelp: "اگر والد حیات نہیں تو یہ لازمی ہے۔",
+    contactNumber: "رابطہ نمبر",
+    whatsappNumber: "واٹس ایپ نمبر",
+    sameAsContact: "رابطہ نمبر ہی واٹس ایپ نمبر ہے",
+    address: "گھر کا پتہ",
+    paymentInfo: "رجسٹریشن فیس",
+    feeLabel: "واجب الادا فیس",
+    feeAmount: "500 روپے",
+    paymentText: "نیچے دیے گئے کسی ایک اکاؤنٹ میں فیس بھیجیں، پھر اگلے حصے میں رسید اپ لوڈ کریں۔",
+    transactionId: "ٹرانزیکشن آئی ڈی (Transaction ID)",
+    uploadsInfo: "دستاویزات اپ لوڈ کریں",
+    uploadsText: "ہر ایک کے لیے ایک فائل، زیادہ سے زیادہ 10 ایم بی۔ آپ فون سے صاف تصویر بھی لے سکتے ہیں۔",
+    receipt: "فیس کی رسید",
+    deathCertificate: "والد کا ڈیتھ سرٹیفکیٹ",
+    photo: "پاسپورٹ سائز تصویر",
+    guardianCnicFile: "والدین یا سرپرست کا شناختی کارڈ",
+    optional: "اختیاری",
+    fileTypes: "JPG، PNG یا PDF",
+    photoTypes: "صرف JPG یا PNG",
+    chooseFile: "فائل منتخب کریں",
+    removeFile: "ہٹائیں",
+    preparing: "فائل تیار ہو رہی ہے...",
+    uploading: "اپ لوڈ ہو رہی ہے",
+    uploaded: "اپ لوڈ ہو گئی",
+    declarationInfo: "اقرار نامہ",
+    declaration: "میں اقرار کرتا / کرتی ہوں کہ اس فارم میں دی گئی تمام معلومات میرے علم کے مطابق درست ہیں۔ غلط معلومات کی صورت میں میری درخواست منسوخ کی جا سکتی ہے۔",
+    bringNote: "نوٹ: داخلہ ٹیسٹ کے دن دستخط شدہ فارم اور اپنی دستاویزات اپنے منتخب کردہ ٹیسٹ مرکز پر ساتھ لائیں۔ بچوں کی معلومات مکمل طور پر رازداری میں رکھی جاتی ہیں۔",
+    errors: {
+      required: "یہ خانہ پُر کریں۔",
+      choose: "براہِ کرم ایک انتخاب کریں۔",
+      date: "درست تاریخِ پیدائش لکھیں۔",
+      bForm: "ب-فارم نمبر 13 ہندسوں کا ہونا چاہیے۔",
+      phone: "درست فون نمبر لکھیں، مثلاً 03001234567۔",
+      fileMissing: "یہ فائل اپ لوڈ کریں۔",
+      fileType: "صرف JPG، PNG یا PDF فائل اپ لوڈ ہو سکتی ہے۔",
+      photoType: "صرف JPG یا PNG تصویر اپ لوڈ ہو سکتی ہے۔",
+      fileSize: "یہ فائل بہت بڑی ہے۔ حد 10 ایم بی ہے۔",
+      upload: "یہ فائل اپ لوڈ نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",
+      declaration: "آگے بڑھنے کے لیے اس خانے پر نشان لگائیں۔",
+    },
+    checkFields: "اوپر نشان زدہ جوابات درست کریں۔",
+    uploadFailed: "کچھ فائلیں اپ لوڈ نہیں ہو سکیں، اس لیے آپ کی درخواست ابھی نہیں بھیجی گئی۔ آپ کے جوابات محفوظ ہیں، دوبارہ کوشش کریں۔",
     error: "معذرت، فارم نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں یا فون پر رابطہ کریں۔",
     submit: "درخواست جمع کریں",
     successTitle: "آپ کی درخواست موصول ہو گئی",
     successText: "آپ کا ٹریکنگ نمبر یہ ہے، اسے محفوظ کر لیں:",
-    successNext: "ہماری ٹیم جلد آپ سے رابطہ کر کے تحریری ٹیسٹ اور انٹرویو کی تاریخ بتائے گی۔",
+    successWrite: "یہ ٹریکنگ نمبر اپنے پرنٹ کیے ہوئے فارم پر لکھیں۔",
+    successCentre: "آپ کا داخلہ ٹیسٹ مرکز:",
+    successBring: "ہماری ٹیم آپ سے رابطہ کر کے داخلہ ٹیسٹ کی تاریخ بتائے گی۔ اس دن دستخط شدہ فارم اور دستاویزات کے ساتھ اسی مرکز پر آئیں۔",
   },
   donation: {
     name: "آپ کا نام *",
@@ -575,6 +640,23 @@ const admissionPage = {
     text: "شہداء کے بچوں، یتیم اور نادار بچوں کے لیے داخلے جاری ہیں۔ نیچے دیا گیا فارم پُر کریں، ہماری ٹیم آپ سے رابطہ کرے گی۔",
     image: "/images/admission-test2.jpg",
   },
+  info: {
+    title: "اہم معلومات",
+    items: [
+      "داخلہ صرف پانچویں اور چھٹی جماعت کے لیے کھلا ہے۔",
+      "رجسٹریشن فیس 500 روپے ہے۔",
+      "امیدوار کا اپنے منتخب کردہ داخلہ ٹیسٹ مرکز پر حاضر ہونا لازمی ہے۔",
+      "یتیم اور باصلاحیت طلبہ داخلہ ٹیسٹ اور انٹرویو میں میرٹ پر پورا اترنے کی صورت میں مفت تعلیم حاصل کر سکتے ہیں۔",
+      "متعلقہ دستاویزات اور فیس کی رسید، جہاں لاگو ہو، اپ لوڈ کرنا لازمی ہے۔",
+      "غلط معلومات کی صورت میں درخواست مسترد کی جا سکتی ہے۔",
+    ],
+  },
+  // PDF: public/forms/admission-form.pdf
+  paper: {
+    title: "کاغذی داخلہ فارم",
+    text: "یہ فارم ڈاؤن لوڈ کر کے پرنٹ کریں، ہاتھ سے پُر کریں، اور دستخط شدہ فارم اپنی دستاویزات کے ساتھ داخلہ ٹیسٹ کے دن ساتھ لائیں۔",
+    button: "داخلہ فارم ڈاؤن لوڈ کریں (PDF)",
+  },
   process: {
     badge: "Admission Process",
     title: "داخلے کا طریقۂ کار",
@@ -679,6 +761,7 @@ export const ur = {
   faqs,
   hadith,
   labels,
+  donateCta,
   footer,
   banner,
   forms,

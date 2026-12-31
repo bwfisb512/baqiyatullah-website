@@ -93,6 +93,8 @@ agar visitor ne pehle Urdu chuni thi.
 3. Bayen menu mein **SQL Editor** > New query > `supabase/schema.sql` ka sara
    text paste karein > **Run**. Teen tables ban jayengi: `admissions`,
    `donations`, `messages`.
+   (Database pehle se bana hua hai to dakhla form ki update ke liye
+   `supabase/admission-update.sql` chalayein, nayi website deploy karne se PEHLE.)
 4. **Project Settings > API Keys** (ya upar "Connect" button) se do cheezein copy karein:
    - Project URL (jaise `https://abcd.supabase.co`)
    - `anon` / publishable key

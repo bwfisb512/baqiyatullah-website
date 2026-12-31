@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button, CheckList, Icon, PageHero, Photo, SectionTitle } from "@/components/ui";
+import { Button, CheckList, DonateCta, Icon, PageHero, Photo, SectionTitle } from "@/components/ui";
 import { loadAlt, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
@@ -68,6 +68,8 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
           </div>
         </div>
       </section>
+
+      <DonateCta text={t.donateCta} button={t.labels.donate} href={localize(lang, "/donate")} />
 
       {/* Medical */}
       <section className="container-x grid items-center gap-12 py-20 lg:grid-cols-2">

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import DonateBar from "@/components/DonateBar";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LanguageBanner from "@/components/LanguageBanner";
@@ -12,6 +13,9 @@ import "../globals.css";
 export async function generateStaticParams() {
   return languages.map((lang) => ({ lang }));
 }
+
+// cover: iPhone ke neeche wali khali jagah (safe area) CSS ko pata chale. Daen baen ki jagah globals.css (body) mein.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -48,6 +52,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main id="main" className="flex-1">
           {children}
         </main>
+        <DonateBar lang={lang} text={t.donateCta.title} button={t.labels.donate} />
         <Footer lang={lang} t={t} logo={logo} />
         {/* Pehli dafa aane wale se poochna: "Urdu mein dekhna chahenge?" (sirf angrezi safhon par) */}
         {lang === "en" && <LanguageBanner text={t.banner} />}

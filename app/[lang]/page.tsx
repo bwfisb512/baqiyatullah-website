@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Arrow, Badge, Button, HadithBlock, HeartDoodle, HeartIcon, Highlight, Icon, Ltr, Photo, QuoteCards, SectionTitle } from "@/components/ui";
+import { Arrow, Badge, Button, DonateCta, HadithBlock, HeartDoodle, HeartIcon, Highlight, Icon, Ltr, Photo, QuoteCards, SectionTitle } from "@/components/ui";
 import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
@@ -28,11 +28,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <>
       {/* ===== HERO: beech mein unwan, neeche teen tasveerein ===== */}
       <section className="relative overflow-hidden">
-        <HeartDoodle className="absolute -end-6 top-40 hidden w-32 text-crimson-600/40 xl:block" />
+        <HeartDoodle className="absolute -end-6 top-40 hidden w-32 text-brand-500/50 xl:block" />
         <HeartDoodle className="absolute start-4 top-[60%] hidden w-24 text-brand-500/70 xl:block" />
 
         <div className="container-x relative pt-12 text-center md:pt-20">
-          <HeartIcon className="mx-auto h-7 w-7 text-crimson-600" />
+          <HeartIcon className="mx-auto h-7 w-7 text-brand-700" />
           <div className="mt-4">
             <Badge text={site.taglineBadge} />
           </div>
@@ -43,7 +43,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             {site.name} {site.city}: {hero.text}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href={link("/donate")} icon="heart">
+            <Button href={link("/donate")} variant="donate" icon="heart">
               {labels.donate}
             </Button>
             <Button href={link("/admission")} variant="outline">
@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <Icon name="clock" className="h-5 w-5" />
                 </span>
                 <div className="text-start">
-                  <p className="font-latin text-lg leading-none font-extrabold text-crimson-600">{hero.careCard.value}</p>
+                  <p className="font-latin text-lg leading-none font-extrabold text-brand-700">{hero.careCard.value}</p>
                   <p className="text-xs text-ink sm:text-sm">{hero.careCard.label}</p>
                 </div>
               </div>
@@ -87,7 +87,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <div className="relative">
               <Photo src={hero.photos[2].src} alt={hero.photos[2].alt} className="aspect-[4/5] shadow-lg" sizes="(max-width: 768px) 33vw, 320px" />
               <div className={`${floatCard} inset-x-2 -bottom-20 hidden text-start md:block lg:inset-x-4`}>
-                <span className="absolute end-4 -top-4 grid h-9 w-9 place-items-center rounded-full bg-crimson-600 text-white">
+                <span className="absolute end-4 -top-4 grid h-9 w-9 place-items-center rounded-full bg-brand-700 text-white">
                   <HeartIcon />
                 </span>
                 <p className="font-latin text-xs font-bold tracking-wider text-brand-700 uppercase">{tour.label}</p>
@@ -246,13 +246,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="container-x py-20">
         <SectionTitle badge={sponsorship.badge} title={sponsorship.title} highlight={sponsorship.highlight} text={sponsorship.text} center />
         <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          {sponsorship.cards.map((c, i) => (
+          {sponsorship.cards.map((c) => (
             <Link key={c.href} href={link(c.href)} className="group overflow-hidden rounded-2xl border border-brand-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-[16/10] bg-brand-100">
                 <Image src={c.image} alt="" fill sizes="(max-width: 768px) 100vw, 450px" className="object-cover transition duration-500 group-hover:scale-105" />
               </div>
-              {/* Pehla card teal patti, doosra crimson patti */}
-              <div className={`flex items-center justify-between px-5 py-4 text-white ${i === 0 ? "bg-brand-700" : "bg-crimson-600"}`}>
+              {/* Crimson patti sirf donate wale card par, baqi teal */}
+              <div className={`flex items-center justify-between px-5 py-4 text-white ${c.href.startsWith("/donate") ? "bg-crimson-600" : "bg-brand-700"}`}>
                 <span className="font-bold">{c.title}</span>
                 <Arrow className="h-5 w-5 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
               </div>
@@ -269,6 +269,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           ))}
         </ul>
       </section>
+
+      {/* ===== ATIYE KI DAWAT ===== */}
+      <DonateCta text={t.donateCta} button={labels.donate} href={link("/donate")} />
 
       {/* ===== PAIGHAMAT ===== */}
       <section className="bg-white py-20">

@@ -53,10 +53,33 @@ Donate page and check it once more. Tell your developer too, so the backup copy 
 
 ## Admissions (owner)
 
-- Search by name, phone or tracking number, or filter by status and date.
+- Search by name, phone or tracking number, or filter by status, class, test centre and date.
 - Open an application to change its status or add a private note. The family cannot see notes.
+- Under **Documents**, press **View** to open the receipt, photo, father's death certificate or
+  CNIC in a new tab. The link works for one minute. Press **View** again if it stops working.
+- Only owners can open documents. Do not share the link, and do not leave downloaded copies on
+  a shared computer.
+- Check the fee yourself: compare the receipt and the transaction ID with the bank or
+  Easypaisa account. The website does not check payments.
+- Older applications were sent with the old form. Their answers are marked "old form".
 - **Download as CSV** makes an Excel file. It contains children's private data: keep it
   safe, do not send it on WhatsApp, and delete it when you no longer need it.
+
+### Admission form text
+
+Open **Website content**, then **Admission page**. You can change the important information,
+the labels, the error messages and the text after sending.
+
+- If the fee changes, change it in **Important information** and in **Form: fee**.
+- Bank and Easypaisa numbers come from **Payment details**. Keep the name "Easypaisa" there,
+  because the form finds that wallet by its name.
+- Your developer must add a new class or test centre, or replace the PDF.
+
+### Storage space
+
+Uploaded documents use the storage space of the Supabase plan. Ask your developer to check it
+every month during admissions. Files from unfinished applications can stay behind; your
+developer can remove them in Supabase.
 
 ## Donations (owner)
 

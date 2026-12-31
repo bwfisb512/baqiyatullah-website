@@ -16,7 +16,7 @@
   --color-brand-100: #d6ecea;
   --color-brand-50: #e6f3f2; /* pill badge ka background */
 
-  /* Crimson: "عطیہ دیں" aur sab bare (primary) buttons */
+  /* Crimson: SIRF "عطیہ دیں" (donate). Baqi bare buttons brand-700 (teal) */
   --color-crimson-600: #c2185b;
   --color-crimson-700: #a3134c; /* button par mouse le jane par */
 
@@ -96,6 +96,9 @@
     line-height: 1.7;
     /* Kinaron par lagi sajawat (doodles) se side scroll na bane */
     overflow-x: clip;
+    /* Phone tircha (landscape) ho to notch ke neeche kuch na aaye (viewport-fit=cover) */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   /* Nastaliq ke huroof upar neeche lambe hote hain: lines ke beech zyada jagah */
   html[lang="ur"] body {
@@ -212,9 +215,130 @@
     border-color: transparent;
   }
 
+  /* ---------- Donate: dil ki halki dharkan ----------
+     Sirf transform aur opacity, is liye safha na hilta hai na sust hota hai.
+     Pehle 3 dharkanein, phir har 25 second baad ek. --beat: 0 = ruki hui (mouse / focus par);
+     waqt chalta rehta hai, is liye mouse hatane par dharkanein shuru se nahi chalti. */
+  .heart-beat {
+    --beat: 1;
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+  }
+  .heart-beat::before {
+    content: "";
+    position: absolute;
+    inset: -0.45rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.75), transparent 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .heart-beat > svg {
+    position: relative;
+  }
+  .donate-link:focus .heart-beat {
+    --beat: 0;
+  }
+  @media (hover: hover) {
+    .donate-link:hover .heart-beat {
+      --beat: 0;
+    }
+  }
+  /* "Reduce motion" wale phone / computer par ye hissa chalta hi nahi */
+  @media (prefers-reduced-motion: no-preference) {
+    .heart-beat > svg {
+      animation:
+        heart-beat 1.1s ease-in-out 0.8s 3,
+        heart-beat-rest 25s ease-in-out 4.1s infinite;
+    }
+    .heart-beat::before {
+      animation:
+        heart-glow 1.1s ease-in-out 0.8s 3,
+        heart-glow-rest 25s ease-in-out 4.1s infinite;
+    }
+  }
+
+  /* ---------- Mobile ki neeche wali Donate patti (components/DonateBar.tsx) ----------
+     sticky (fixed nahi): footer se pehle khud ruk jati hai, is liye footer kabhi nahi dhakta.
+     Manfi margin: ruk kar footer ke upar wali khali jagah (mt-20) mein baithti hai. */
+  .donate-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    margin-bottom: -3.75rem;
+    padding-bottom: env(safe-area-inset-bottom);
+    /* Sirf fade, sarakna nahi: warna wapas aate hue footer ke upar se guzarti hai */
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+  /* Zaban wali patti khuli ho, form screen par ho, ya kisi khane mein likha ja raha ho (keyboard) */
+  .donate-bar[data-hidden="true"],
+  html[data-form-in-view] .donate-bar,
+  body:has(:is(input, select, textarea):focus) .donate-bar {
+    opacity: 0;
+    visibility: hidden;
+    transition: none; /* chhupna foran: tez scroll par bhi patti form ke upar na aaye */
+  }
+  @media (max-width: 767px) {
+    /* Tab se chalne par focus wali cheez patti ke peeche na chhupe */
+    html:has(.donate-bar) {
+      scroll-padding-bottom: 5rem;
+    }
+  }
+
   /* Gehre hisson par halke nuqte (dots) wala pattern */
   .pattern {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
     background-size: 18px 18px;
+  }
+}
+
+/* Dharkan ki shakal. "-rest" wali 25 second ki hai: aakhir ke 4% (1 second) mein ek dharkan */
+@keyframes heart-beat {
+  0%,
+  60%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(calc(1 + 0.2 * var(--beat)));
+  }
+}
+@keyframes heart-beat-rest {
+  0%,
+  95.6%,
+  98.2%,
+  100% {
+    transform: scale(1);
+  }
+  96.7% {
+    transform: scale(calc(1 + 0.2 * var(--beat)));
+  }
+}
+@keyframes heart-glow {
+  0%,
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  30% {
+    opacity: calc(0.45 * var(--beat));
+    transform: scale(1.1);
+  }
+}
+@keyframes heart-glow-rest {
+  0%,
+  95.6%,
+  99.1%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  96.9% {
+    opacity: calc(0.45 * var(--beat));
+    transform: scale(1.1);
   }
 }

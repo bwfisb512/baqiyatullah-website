@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { offline, useRecords } from "@/components/admin/hooks";
 import { Card, Notice, UrduHelp, buttonStyles } from "@/components/admin/ui";
+import { applyClasses, testCentres } from "@/lib/admission";
 import { formatDate, pageSize, statusLabel, statuses } from "@/lib/admin/format";
 import {
   exportCsv, searchAdmissions, searchDonations, searchMessages, setDonationVerified, setMessageState,
@@ -101,13 +102,27 @@ export function AdmissionsList() {
   const { filters, change } = list;
   return (
     <>
-      <Card className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Card className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Search label="Name, phone or tracking number" value={filters.query} onChange={(query) => change({ query })} />
         <div className="field">
           <label htmlFor={`${id}status`}>Status</label>
           <select id={`${id}status`} value={filters.status ?? ""} onChange={(e) => change({ status: e.target.value })}>
             <option value="">All</option>
             {statuses.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}class`}>Class applying for</label>
+          <select id={`${id}class`} value={filters.applyClass ?? ""} onChange={(e) => change({ applyClass: e.target.value })}>
+            <option value="">All</option>
+            {applyClasses.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}centre`}>Test centre</label>
+          <select id={`${id}centre`} value={filters.centre ?? ""} onChange={(e) => change({ centre: e.target.value })}>
+            <option value="">All</option>
+            {testCentres.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <Dates filters={filters} change={change} />
@@ -123,6 +138,7 @@ export function AdmissionsList() {
                     <p className="font-bold break-words" dir="auto">{r.student_name}</p>
                     <p className="text-sm text-muted">Father: <bdi>{r.father_name}</bdi> · <bdi className="latin">{r.guardian_phone}</bdi></p>
                     <p className="text-sm text-muted">{r.tracking_no} · {formatDate(r.created_at)}</p>
+                    {r.applying_class && <p className="text-sm text-muted">Class {r.applying_class} · {r.test_centre}</p>}
                   </div>
                   <StatusPill status={r.status} />
                 </Link>

@@ -2,6 +2,7 @@
 --  BWF website ka database
 --  Supabase dashboard > SQL Editor > New query > ye poori file paste
 --  karein > "Run" dabayein. Bas ek dafa chalani hai.
+--  (Database pehle se bana hua hai to ye nahi, "admission-update.sql" chalayein.)
 -- =====================================================================
 
 -- 1) Online dakhla (admission) ki darkhwastein
@@ -21,7 +22,22 @@ create table if not exists public.admissions (
   guardian_cnic    text,
   address          text,
   notes            text,
-  status           text not null default 'Pending'  -- Pending / Approved / Rejected / Waiting
+  status           text not null default 'Pending',  -- Pending / Approved / Rejected / Waiting
+
+  -- Naya form (5th / 6th). Sab khali ho sakte hain: purani darkhwaston mein ye nahi hain.
+  -- current_class, previous_school, guardian_cnic, notes ab sirf purani darkhwaston ke liye hain.
+  applying_class         text check (applying_class in ('5th', '6th')),
+  test_centre            text check (test_centre in ('Skardu', 'Gilgit', 'Parachinar', 'Kohat', 'BWF Islamabad')),
+  nationality            text check (length(nationality) <= 100),
+  b_form_no              text check (length(b_form_no) <= 30),
+  whatsapp_no            text check (length(whatsapp_no) <= 30),
+  transaction_id         text check (length(transaction_id) <= 100),
+  declaration_accepted   boolean,
+  submission_id          uuid unique,
+  receipt_path           text check (receipt_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/receipt\.(jpg|png|pdf)$'),
+  death_certificate_path text check (death_certificate_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/death-certificate\.(jpg|png|pdf)$'),
+  photo_path             text check (photo_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/photo\.(jpg|png)$'),
+  guardian_cnic_path     text check (guardian_cnic_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/guardian-cnic\.(jpg|png|pdf)$')
 );
 
 -- 2) Atiyat (donations) aur kafalat ki ittelaat

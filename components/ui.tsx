@@ -69,6 +69,16 @@ export function HeartIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+// "Donate" button ka dil jo halka sa dharakta hai (CSS: globals.css mein .heart-beat).
+// Jis link / button mein ho us par "donate-link" class bhi lagayein: mouse ya focus par dharkan ruk jati hai.
+export function BeatingHeart() {
+  return (
+    <span className="heart-beat">
+      <HeartIcon />
+    </span>
+  );
+}
+
 // ===================== LIKHAI KI SAMT (direction) =====================
 
 // Number, phone, email, IBAN: Urdu safhe par bhi hamesha baen se daen (LTR) parhe jayen
@@ -154,7 +164,7 @@ export function Badge({ text, dark = false }: { text: string; dark?: boolean }) 
         dark ? "border border-white/50 text-white" : "bg-brand-50 text-brand-800 ring-1 ring-brand-200"
       }`}
     >
-      <HeartIcon className={`h-3 w-3 ${dark ? "text-gold-300" : "text-crimson-600"}`} />
+      <HeartIcon className={`h-3 w-3 ${dark ? "text-gold-300" : "text-brand-700"}`} />
       <span className={isUrdu ? "" : "latin tracking-wide"}>{text}</span>
     </span>
   );
@@ -245,8 +255,8 @@ export function PageHero({
 // ===================== BUTTONS =====================
 
 const buttonStyles = {
-  crimson: "bg-crimson-600 text-white hover:bg-crimson-700", // atiya / sab se ahem button
-  teal: "bg-brand-700 text-white hover:bg-brand-800",
+  donate: "donate-link bg-crimson-600 text-white hover:bg-crimson-700", // crimson SIRF atiye (donate) ke liye
+  teal: "bg-brand-700 text-white hover:bg-brand-800", // baqi sab bare buttons
   outline: "border-2 border-brand-700 bg-white text-brand-800 hover:bg-brand-50",
   light: "border-2 border-white/70 text-white hover:bg-white/10", // gehre background par
 };
@@ -254,13 +264,13 @@ const buttonStyles = {
 export function Button({
   href,
   children,
-  variant = "crimson",
+  variant = "teal",
   icon = "arrow",
 }: {
   href: string;
   children: React.ReactNode;
   variant?: keyof typeof buttonStyles;
-  icon?: "arrow" | "heart" | "none";
+  icon?: "arrow" | "heart" | "beat" | "none"; // beat = dharakta hua dil
 }) {
   return (
     <Link
@@ -268,6 +278,7 @@ export function Button({
       className={`inline-flex items-center justify-center gap-2 rounded-btn px-6 py-3 font-bold shadow-[0_8px_20px_-10px_rgba(11,79,92,0.55)] transition hover:-translate-y-0.5 ${buttonStyles[variant]}`}
     >
       {icon === "heart" && <HeartIcon />}
+      {icon === "beat" && <BeatingHeart />}
       {children}
       {icon === "arrow" && <Arrow />}
     </Link>
@@ -320,6 +331,26 @@ export function GivingCard({ title, sub, image, href, cta }: { title: string; su
   );
 }
 
+// Safhe ke aakhir ke qareeb atiye ki chhoti dawat (home, about, hostel, activities).
+// Likhai: content files mein "donateCta" (admin > Name, menu and footer)
+export function DonateCta({ text, button, href }: { text: Content["donateCta"]; button: string; href: string }) {
+  return (
+    <section className="container-x py-12">
+      <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-brand-200 bg-brand-50 px-6 py-8 text-center md:flex-row md:px-10 md:text-start">
+        <div>
+          <h2 className="font-display text-2xl text-brand-900 md:text-3xl rtl:pb-2">{text.title}</h2>
+          {text.text && <p className="mt-2 text-muted">{text.text}</p>}
+        </div>
+        <div className="shrink-0">
+          <Button href={href} variant="donate" icon="beat">
+            {button}
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Hadith ka bara block: beech mein teal likhai, neeche hawala aur "Donate"
 export function HadithBlock({ hadith, donateLabel, donateHref }: { hadith: Content["hadith"]; donateLabel: string; donateHref: string }) {
   return (
@@ -339,7 +370,7 @@ export function HadithBlock({ hadith, donateLabel, donateHref }: { hadith: Conte
           <cite className="inline-block rounded-full border border-brand-700 px-4 py-1 text-sm font-semibold not-italic text-brand-800">{hadith.source}</cite>
         </p>
         <div className="mt-8">
-          <Button href={donateHref} icon="heart">
+          <Button href={donateHref} variant="donate" icon="heart">
             {donateLabel}
           </Button>
         </div>

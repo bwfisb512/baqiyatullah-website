@@ -17,7 +17,7 @@ export default function LanguageBanner({ text }: { text: Content["banner"] }) {
   if (chosen) return null;
 
   return (
-    <div role="region" aria-label={text.question} className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-4">
+    <div role="region" aria-label={text.question} className="fixed inset-x-0 bottom-0 z-[70] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 sm:pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <div className="relative mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl bg-white p-4 pe-12 shadow-[0_18px_40px_-12px_rgba(11,79,92,0.45)] ring-1 ring-brand-200 sm:flex-row sm:items-center">
         <div className="flex-1">
           <p className="font-semibold text-ink">{text.question}</p>

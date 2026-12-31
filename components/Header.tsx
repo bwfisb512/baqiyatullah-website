@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { HeartIcon, Icon } from "@/components/ui";
+import { BeatingHeart, HeartIcon, Icon } from "@/components/ui";
 import type { Content } from "@/lib/content";
 import { localize, type Lang } from "@/lib/i18n";
 
@@ -43,14 +43,14 @@ export default function Header({
           {isUrdu ? (
             <span className="min-w-0 leading-tight">
               {/* leading-[2.3]: Nastaliq ke upar neeche ke hisse kat na jayen */}
-              <span className="block truncate text-[15px] leading-[2.3] font-bold text-brand-900 sm:text-lg">{name}</span>
+              <span className="block truncate text-[13px] leading-[2.3] min-[400px]:text-[15px] font-bold text-brand-900 sm:text-lg">{name}</span>
               <span className="font-latin hidden truncate text-xs text-muted sm:block lg:hidden xl:block">{subtitle}</span>
             </span>
           ) : (
             // Angrezi naam lamba hai: zaroorat ho to do lines mein. Bari screen (lg) par menu ke liye
             // jagah chahiye, is liye sirf logo; xl par naam wapas aata hai.
             <span className="min-w-0 leading-tight lg:hidden xl:block">
-              <span className="block text-[15px] font-bold text-brand-900 sm:text-lg xl:text-base">{name}</span>
+              <span className="block text-[13px] font-bold text-brand-900 sm:text-lg xl:text-base">{name}</span>
               <span className="font-latin hidden text-xs text-muted md:block lg:hidden">{subtitle}</span>
             </span>
           )}
@@ -87,10 +87,11 @@ export default function Header({
           <Link
             href={link("/donate")}
             aria-label={labels.donate}
-            className="inline-flex h-10 items-center gap-2 rounded-btn bg-crimson-600 px-3 font-bold text-white shadow-[0_6px_16px_-8px_rgba(194,24,91,0.8)] transition hover:bg-crimson-700 sm:px-5"
+            className="donate-link inline-flex h-10 items-center gap-1.5 rounded-btn bg-crimson-600 px-3 text-sm font-bold text-white sm:gap-2 sm:text-base shadow-[0_6px_16px_-8px_rgba(194,24,91,0.8)] transition hover:bg-crimson-700 sm:px-5"
           >
-            <HeartIcon />
-            <span className="hidden whitespace-nowrap sm:inline">{labels.donate}</span>
+            <BeatingHeart />
+            {/* Bohat chhote phone (360px se kam) par sirf dil */}
+            <span className="hidden whitespace-nowrap min-[360px]:inline">{labels.donate}</span>
           </Link>
           <button
             type="button"
@@ -106,7 +107,7 @@ export default function Header({
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="mobile" className="border-t border-brand-100 bg-white lg:hidden">
+        <nav id="mobile-menu" aria-label="mobile" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-brand-100 bg-white lg:hidden">
           <div className="container-x grid py-2">
             {nav.map((item) => (
               <Link

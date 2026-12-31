@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArabicText, CheckList, Ltr, PageHero, Photo, QuoteCards, SectionTitle } from "@/components/ui";
+import { ArabicText, CheckList, DonateCta, Ltr, PageHero, Photo, QuoteCards, SectionTitle } from "@/components/ui";
 import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
@@ -109,6 +109,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           ))}
         </div>
       </section>
+
+      <DonateCta text={t.donateCta} button={t.labels.donate} href={localize(lang, "/donate")} />
 
       {/* Rehbar aur Quaid ke paighamat */}
       <section className="bg-white py-20">
