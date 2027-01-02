@@ -18,6 +18,7 @@ There are two kinds of accounts:
 | Website text, photos, contact details, colours, SEO | Yes | Yes |
 | Admissions, donations, messages | No | Yes |
 | Opening and closing admissions | No | Yes |
+| Highlights strip | Yes | Yes |
 | Bank and wallet details | No | Yes |
 | Admin users, activity log | No | Yes |
 
@@ -31,6 +32,25 @@ There are two kinds of accounts:
 
 In lists (for example questions and answers) you can add, edit, move, hide or delete an item.
 **Hide** is safer than **Delete**: you can show it again later.
+
+## Highlights (the moving strip)
+
+Open **Highlights**. The **Live preview** at the top shows both languages as you type.
+
+- **Strip:** turn it on or off, choose the home page only or all pages, and choose the speed.
+- **Captions:** press **Add caption**, then write the English and the Urdu (up to 200 letters each).
+  You can move, hide or delete a caption.
+- **Link (optional):** a page of this website, for example `/donate`, or a link that starts with
+  `https://`.
+- **Show from / Show until (optional):** Pakistan time. The caption appears and goes by itself.
+  Do not write anything secret, even with a future date.
+- **Automatic admission caption:** shown first while admissions are open, and removed when they
+  close. The dates come from **Admission settings**. A start date is shown only if admissions opened
+  by themselves on a date. Keep the words `[start]` and `[end]`: the dates go there.
+- Press **Publish** when you are ready. Use **Older versions** to undo.
+
+If no caption is active, visitors see no strip. First-time visitors to the English site see it after
+they answer the language question.
 
 ## Undo a mistake
 

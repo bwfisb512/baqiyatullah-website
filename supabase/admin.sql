@@ -787,6 +787,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     -- Guzri hui tareekh nahi bhejte: wo apna kaam kar chuki
     'opens_at', case when s.opens_at > now() then s.opens_at end,
     'closes_at', case when s.closes_at > now() then s.closes_at end,
+    -- Tareekh par khud khula ho to wo tareekh (Highlights patti: "from ...")
+    'started_at', case when public.admission_open() and s.opens_at <= now() then s.opens_at end,
     'notice_open_en', s.notice_open_en, 'notice_open_ur', s.notice_open_ur,
     'notice_closed_en', s.notice_closed_en, 'notice_closed_ur', s.notice_closed_ur,
     'test_date', s.test_date, 'fee', s.fee, 'classes', s.classes, 'centres', s.centres,
@@ -881,6 +883,8 @@ begin
   if v_open then v_opens := null; end if;
   if v_opens <= now() or v_closes <= now() then raise exception 'past_date'; end if;
   if not v_open and v_closes is not null and (v_opens is null or v_closes <= v_opens) then raise exception 'bad_dates'; end if;
+  -- Tareekh par khud khula tha aur khula hi rehna hai: shuru ki tareekh yaad rakhein (fee waghera badalne par na mite)
+  if v_open and public.admission_open() and v_old.opens_at <= now() then v_opens := v_old.opens_at; end if;
 
   update public.admission_settings set
     is_open = v_open, opens_at = v_opens, closes_at = v_closes,

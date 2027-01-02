@@ -95,7 +95,8 @@ agar visitor ne pehle Urdu chuni thi.
    `donations`, `messages`.
    (Database pehle se bana hua hai to dakhla form ki update ke liye
    `supabase/admission-update.sql`, phir dakhla kholne / band karne ke liye
-   `supabase/admission-settings.sql` chalayein, nayi website deploy karne se PEHLE.)
+   `supabase/admission-settings.sql`, us ke baad `supabase/highlights.sql` chalayein,
+   nayi website deploy karne se PEHLE.)
 4. **Project Settings > API Keys** (ya upar "Connect" button) se do cheezein copy karein:
    - Project URL (jaise `https://abcd.supabase.co`)
    - `anon` / publishable key

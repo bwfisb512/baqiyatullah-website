@@ -45,7 +45,7 @@ const pillars = [
 const highlights = [
   { value: "24/7", label: "گھنٹے نگرانی اور رہائش" },
   { value: "میٹرک تا FSc", label: "تعلیم دلوانے کا ہدف" },
-  { value: "حفظِ قرآن", label: "دینی تعلیم کی خصوصی کلاسز" },
+  { value: "تجویدِ قرآن", label: "دینی تعلیم کی خصوصی کلاسز" },
   { value: "2024", label: "باقاعدہ رجسٹرڈ ادارہ" },
 ];
 
@@ -64,7 +64,7 @@ const objectives = [
   { text: "فری ایجوکیشن سسٹم کے ذریعے تعلیمی خدمات۔", icon: "school" as const },
   { text: "یتیم و نادار بچوں کو کتابیں، کاپیاں اور یونیفارم فراہم کرنا۔", icon: "bag" as const },
   { text: "شہداء کے خاندانوں کو راشن اور ضروریاتِ زندگی کی اشیاء مہیا کرنا۔", icon: "box" as const },
-  { text: "ادارے میں بچوں کی دینی تعلیم اور حفظِ قرآن کی خصوصی کلاسز۔", icon: "moon" as const },
+  { text: "ادارے میں بچوں کی دینی تعلیم اور تجویدِ قرآن کی خصوصی کلاسز۔", icon: "moon" as const },
   { text: "بچوں کو کم از کم میٹرک اور ایف اے / ایف ایس سی تک تعلیم دلوانا۔", icon: "chart" as const },
 ];
 
@@ -785,6 +785,29 @@ const contactPage = {
   faqs: { badge: "FAQs", title: "اکثر پوچھے جانے والے سوالات", highlight: "سوالات" },
 };
 
+// HIGHLIGHTS: safhe ke neeche chalti hui khabron wali patti (admin panel > Highlights)
+// enabled: on / off. place: home / all. speed: slow / normal / fast. link khali = sirf likhai.
+const ticker = {
+  enabled: "on",
+  place: "home",
+  speed: "normal",
+  label: "جھلکیاں",
+  pause: "جھلکیاں روکیں",
+  play: "جھلکیاں چلائیں",
+  captions: [
+    { text: "ماہِ رجب، ماہِ شعبان اور ماہِ رمضان بندگی کے مہینے اور دلوں کی بہار ہیں۔", link: "", start: "", end: "" },
+    { text: "اللہ کی راہ میں خرچ کریں اور اس کا قرب حاصل کریں۔", link: "/donate", start: "", end: "" },
+  ],
+  // Khud banne wali caption. [start] aur [end] ki jagah Admission settings ki tareekhein aati hain.
+  admission: {
+    enabled: "on",
+    both: "داخلے [start] سے [end] تک کھلے ہیں۔ ابھی درخواست دیں",
+    startOnly: "داخلے [start] سے کھلے ہیں۔ ابھی درخواست دیں",
+    endOnly: "داخلے [end] تک کھلے ہیں۔ ابھی درخواست دیں",
+    noDates: "داخلے کھلے ہیں۔ ابھی درخواست دیں",
+  },
+};
+
 // GOOGLE (SEO): khali "" = safhe ka apna unwan aur jumla istemal hota hai.
 // Aam taur par ye admin panel > SEO se bhara jata hai.
 const seo = {
@@ -837,6 +860,7 @@ export const ur = {
   admissionPage,
   donatePage,
   contactPage,
+  ticker,
   seo,
 };
 

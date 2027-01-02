@@ -12,6 +12,7 @@ const items: { href: string; label: string; owner?: boolean }[] = [
   { href: "/admin/donations", label: "Donations", owner: true },
   { href: "/admin/messages", label: "Messages", owner: true },
   { href: "/admin/content", label: "Website content" },
+  { href: "/admin/highlights", label: "Highlights" },
   { href: "/admin/images", label: "Images" },
   { href: "/admin/contact", label: "Contact details" },
   { href: "/admin/payment", label: "Payment details", owner: true },

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useHideDonateBar } from "@/components/DonateBar";
 import type { Content } from "@/lib/content";
 import { saveForm } from "@/lib/supabase";
 
@@ -9,6 +10,8 @@ import { saveForm } from "@/lib/supabase";
 // "text" = form ki likhai, "types" = atiye ki aqsam (content files se). Sirf dikhne wala text badalta hai.
 export default function DonationForm({ text, types }: { text: Content["forms"]; types: Content["donationTypes"] }) {
   const d = text.donation;
+  const form = useRef<HTMLFormElement>(null);
+  useHideDonateBar(form); // Highlights patti form ke upar na aaye
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [demo, setDemo] = useState(false);
 
@@ -44,7 +47,7 @@ export default function DonationForm({ text, types }: { text: Content["forms"]; 
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2 rounded-2xl bg-white p-6 md:p-8 shadow-sm ring-1 ring-brand-200">
+    <form ref={form} onSubmit={onSubmit} className="grid gap-4 md:grid-cols-2 rounded-2xl bg-white p-6 md:p-8 shadow-sm ring-1 ring-brand-200">
       <div className="field"><label>{d.name}</label><input name="donor_name" required /></div>
       <div className="field"><label>{d.phone}</label><input name="phone" required inputMode="tel" className="latin" /></div>
       <div className="field"><label>{d.email}</label><input name="email" type="email" className="latin" /></div>

@@ -45,7 +45,7 @@ const pillars: Content["pillars"] = [
 const highlights: Content["highlights"] = [
   { value: "24/7", label: "Supervision and boarding" },
   { value: "Matric to FSc", label: "Our education goal" },
-  { value: "Quran Hifz", label: "Special classes in religious education" },
+  { value: "Quran Tajweed", label: "Special classes in religious education" },
   { value: "2024", label: "Officially registered institution" },
 ];
 
@@ -63,7 +63,7 @@ const objectives: Content["objectives"] = [
   { text: "Educational services through a free education system.", icon: "school" },
   { text: "Providing books, notebooks and uniforms to orphaned and needy children.", icon: "bag" },
   { text: "Providing rations and daily necessities to the families of martyrs.", icon: "box" },
-  { text: "Special classes at the institution for religious education and memorizing the Holy Quran.", icon: "moon" },
+  { text: "Special classes at the institution for religious education and Quran Tajweed.", icon: "moon" },
   { text: "Educating children at least up to Matric and FA / FSc.", icon: "chart" },
 ];
 
@@ -779,6 +779,28 @@ const contactPage: Content["contactPage"] = {
   faqs: { badge: "FAQs", title: "Frequently Asked Questions", highlight: "Questions" },
 };
 
+// HIGHLIGHTS: safhe ke neeche chalti hui khabron wali patti (admin panel > Highlights)
+const ticker: Content["ticker"] = {
+  enabled: "on",
+  place: "home",
+  speed: "normal",
+  label: "Highlights",
+  pause: "Pause highlights",
+  play: "Play highlights",
+  captions: [
+    { text: "Rajab, Shaban and Ramadan are months of worship and a springtime for the heart.", link: "", start: "", end: "" },
+    { text: "Give in the way of Allah and seek nearness to Him.", link: "/donate", start: "", end: "" },
+  ],
+  // Khud banne wali caption. [start] aur [end] ki jagah Admission settings ki tareekhein aati hain.
+  admission: {
+    enabled: "on",
+    both: "Admissions are open from [start] to [end]. Apply now",
+    startOnly: "Admissions are open from [start]. Apply now",
+    endOnly: "Admissions are open until [end]. Apply now",
+    noDates: "Admissions are open. Apply now",
+  },
+};
+
 // GOOGLE (SEO): khali "" = safhe ka apna unwan aur jumla istemal hota hai.
 // Aam taur par ye admin panel > SEO se bhara jata hai.
 const seo: Content["seo"] = {
@@ -831,5 +853,6 @@ export const en: Content = {
   admissionPage,
   donatePage,
   contactPage,
+  ticker,
   seo,
 };

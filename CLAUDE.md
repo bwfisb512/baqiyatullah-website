@@ -67,7 +67,7 @@ There is no test suite.
   - if you add or rename a form field, update `schema.sql` as well;
   - a restrictive policy also refuses admissions while they are closed (see Admission settings). An RLS refusal is error `42501`.
 - Admission tracking numbers (`BWF-YY-NNNNN`) are generated client-side by `submitOnce` in `lib/admission.ts`.
-- Existing databases are upgraded with `supabase/admission-update.sql`, then `supabase/admission-settings.sql`; `schema.sql` and `admin.sql` already include both for new ones. Keep them in step.
+- Existing databases are upgraded with `supabase/admission-update.sql`, then `supabase/admission-settings.sql`, then `supabase/highlights.sql`; `schema.sql` and `admin.sql` already include all of them for new ones. Keep them in step.
 - `.github/workflows/keep-alive.yml` pings `rest/v1/content_published` every 3 days so the free Supabase project doesn't pause (`messages` returns 401 to anon). Renaming that table breaks the workflow.
 
 ### Admission form and uploaded documents
@@ -97,6 +97,14 @@ There is no test suite.
 - Classes and centres are `{ value, en, ur, on }`. `value` is stored in applications, so it can't be renamed or removed, only turned off. The insert policy accepts only values that are on.
 - Format dates with `dayText` / `momentText` (Pakistan time, no `Intl`, so server and browser always match).
 - `supabase/test-admission-settings.mjs` checks the locks against the real project without saving any rows.
+
+### Highlights ticker
+
+- News-style strip at the bottom of the home page or all public pages. Content is the `highlights` section (`ticker` in `en.ts`/`ur.ts`), edited by owners and editors at `/admin/highlights` with the normal draft, publish and version flow. `components/Ticker.tsx` is used by the site (`Ticker`, in the layout) and by the admin preview (`LiveTicker`). Rules shared by both (dates, links, speeds, limits) are in `lib/ticker.ts`.
+- **Dates are decided in the browser** with the visitor's clock, because pages are cached. The strip isn't in the server HTML, and a future caption is readable in the page's code.
+- The admission caption uses `admission_state()` and is shown only after the database confirms admissions are open. `started_at` is set only when admissions opened on a scheduled date.
+- Movement is one CSS `translateX` animation over exactly one list width, with enough `aria-hidden` copies to fill the strip. Duration = width / pixels per second. `.ticker` needs `contain: inline-size`: without it, the copies can widen a grid parent, which adds more copies, without end.
+- `.ticker-bar` is `sticky` like `.donate-bar`, sits above it on phones, and hides under the same rules (language banner, focused field, form on screen). If you change the Donate bar's height, change the `.ticker-bar` offset too.
 
 ### Admin panel (`/admin`)
 

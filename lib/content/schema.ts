@@ -10,18 +10,22 @@
 //  Is file mein lambi likhai import na karein: ye browser mein bhi jati hai.
 // =====================================================================
 import type { IconName } from "@/components/ui";
+import { tickerLimits } from "@/lib/ticker";
 
-export type Format = "plain" | "phone" | "whatsapp" | "email" | "url" | "mapUrl" | "digits" | "iban" | "arabic";
+export type Format = "plain" | "phone" | "whatsapp" | "email" | "url" | "mapUrl" | "digits" | "iban" | "arabic" | "link";
 
 type Base = { path: string; label: string; help?: string };
 // text = dono zabanon mein alag. shared = dono mein ek jaisa.
-export type TextField = Base & { kind: "text"; long?: boolean; optional?: boolean; auto?: boolean; within?: string };
+export type TextField = Base & { kind: "text"; long?: boolean; optional?: boolean; auto?: boolean; within?: string; max?: number };
 export type SharedField = Base & { kind: "shared"; format: Format; optional?: boolean };
 export type ImageField = Base & { kind: "image" };
 export type ImagesField = Base & { kind: "images"; min: number; max: number };
 export type IconField = Base & { kind: "icon" };
 export type ThemeField = Base & { kind: "theme" };
-export type ItemField = TextField | SharedField | ImageField | ImagesField | IconField;
+// choice = chand pakki cheezon mein se ek (on / off bhi). moment = tareekh aur waqt (Pakistan), khali ho sakta hai.
+export type ChoiceField = Base & { kind: "choice"; options: { value: string; label: string }[] };
+export type MomentField = Base & { kind: "moment"; after?: string }; // after = is khane wali tareekh ke baad honi chahiye
+export type ItemField = MomentField | TextField | SharedField | ImageField | ImagesField | IconField;
 export type ListField = Base & {
   kind: "list";
   item: string; // ek cheez ka naam: "Add question"
@@ -31,7 +35,7 @@ export type ListField = Base & {
   idKey?: "id" | "value"; // content mein is naam se pakki pehchan jati hai
   locked?: boolean; // add / delete band (database ki value se juri hui)
 };
-export type Field = TextField | SharedField | ImageField | ImagesField | ThemeField | ListField;
+export type Field = ChoiceField | TextField | SharedField | ImageField | ImagesField | ThemeField | ListField;
 export type Group = { title: string; help?: string; fields: Field[] };
 export type Section = {
   id: string;
@@ -67,6 +71,7 @@ const long = (path: string, label: string, opt: Opt = {}) => text(path, label, {
 const shared = (path: string, label: string, format: Format, opt: { optional?: boolean; help?: string } = {}): SharedField => ({ kind: "shared", path, label, format, ...opt });
 const image = (path: string, label: string): ImageField => ({ kind: "image", path, label });
 const images = (path: string, label: string, min: number, max = min): ImagesField => ({ kind: "images", path, label, min, max });
+const choice = (path: string, label: string, options: [string, string][], help?: string): ChoiceField => ({ kind: "choice", path, label, help, options: options.map(([value, l]) => ({ value, label: l })) });
 const icon: IconField = { kind: "icon", path: "icon", label: "Icon" };
 const list = (path: string, label: string, item: string, fields: ItemField[], opt: Partial<ListField> = {}): ListField => ({ kind: "list", path, label, item, fields, min: 1, max: 30, ...opt });
 const badge = (path: string) => text(path, "Small label above the heading", { optional: true, help: "Leave empty to hide it." });
@@ -698,6 +703,60 @@ export const sections: Section[] = [
           shared("site.facebookUrl", "Facebook page link", "url"),
           text("site.facebookName", "Facebook page name"),
           shared("site.registration", "Registration number", "plain"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "highlights",
+    own: "/admin/highlights",
+    title: "Highlights",
+    help: "ویب سائٹ کے نیچے خبروں کی طرح چلتی ہوئی پٹی۔ یہاں سے جملے لکھیں، تاریخ لگائیں، یا پوری پٹی بند کریں۔",
+    preview: "/",
+    groups: [
+      {
+        title: "Strip",
+        fields: [
+          choice("ticker.enabled", "Show the strip", [["on", "On"], ["off", "Off"]]),
+          choice("ticker.place", "Show on", [["home", "Home page only"], ["all", "All pages"]]),
+          choice("ticker.speed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]]),
+        ],
+      },
+      {
+        title: "Captions",
+        help: "Use Hide to keep a caption for later. Do not write anything secret, even with a future date: it can be found in the page's code before it is shown.",
+        fields: [
+          list(
+            "ticker.captions",
+            "Captions",
+            "caption",
+            [
+              text("text", "Caption", { max: tickerLimits.text, help: `Up to ${tickerLimits.text} letters. Plain text only.` }),
+              shared("link", "Link (optional)", "link", { optional: true, help: "A page of this website, for example /donate, or a link that starts with https://" }),
+              { kind: "moment", path: "start", label: "Show from (optional)" },
+              { kind: "moment", path: "end", label: "Show until (optional)", after: "start" },
+            ],
+            { min: 0, max: tickerLimits.captions },
+          ),
+        ],
+      },
+      {
+        title: "Automatic admission caption",
+        help: "Shown first, only while admissions are open. Write [start] and [end] where the dates go. The dates come from Admission settings. There is a start date only if admissions opened by themselves on a date.",
+        fields: [
+          choice("ticker.admission.enabled", "Show this caption", [["on", "On"], ["off", "Off"]]),
+          text("ticker.admission.both", "With both dates", { max: tickerLimits.text }),
+          text("ticker.admission.startOnly", "With only a start date", { max: tickerLimits.text }),
+          text("ticker.admission.endOnly", "With only an end date", { max: tickerLimits.text }),
+          text("ticker.admission.noDates", "With no dates", { max: tickerLimits.text }),
+        ],
+      },
+      {
+        title: "Small words",
+        fields: [
+          text("ticker.label", "Label on the strip", { max: 20 }),
+          text("ticker.pause", "Pause button (read by screen readers)"),
+          text("ticker.play", "Play button (read by screen readers)"),
         ],
       },
     ],

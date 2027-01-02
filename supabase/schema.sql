@@ -152,6 +152,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     -- Guzri hui tareekh nahi bhejte: wo apna kaam kar chuki
     'opens_at', case when s.opens_at > now() then s.opens_at end,
     'closes_at', case when s.closes_at > now() then s.closes_at end,
+    -- Tareekh par khud khula ho to wo tareekh (Highlights patti: "from ...")
+    'started_at', case when public.admission_open() and s.opens_at <= now() then s.opens_at end,
     'notice_open_en', s.notice_open_en, 'notice_open_ur', s.notice_open_ur,
     'notice_closed_en', s.notice_closed_en, 'notice_closed_ur', s.notice_closed_ur,
     'test_date', s.test_date, 'fee', s.fee, 'classes', s.classes, 'centres', s.centres,

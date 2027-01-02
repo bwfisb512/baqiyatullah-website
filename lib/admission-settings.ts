@@ -9,6 +9,7 @@ export type AdmissionState = {
   open: boolean;
   opensAt: string | null;
   closesAt: string | null;
+  startedAt: string | null; // khula hai aur tareekh par khud khula tha: wo tareekh
   openNotice: Both;
   closedNotice: Both;
   testDate: string | null; // YYYY-MM-DD
@@ -24,6 +25,7 @@ export const defaultState: AdmissionState = {
   open: true,
   opensAt: null,
   closesAt: null,
+  startedAt: null,
   openNotice: { en: "", ur: "" },
   closedNotice: { en: "", ur: "" },
   testDate: null,
@@ -58,6 +60,7 @@ export function readState(raw: unknown): AdmissionState | null {
     open: r.open,
     opensAt: text(r.opens_at) || null,
     closesAt: text(r.closes_at) || null,
+    startedAt: text(r.started_at) || null,
     openNotice: { en: text(r.notice_open_en), ur: text(r.notice_open_ur) },
     closedNotice: { en: text(r.notice_closed_en), ur: text(r.notice_closed_ur) },
     testDate: text(r.test_date) || null,

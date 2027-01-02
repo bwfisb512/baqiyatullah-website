@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import AdmissionStatus, { type Contact, type StatusText } from "@/components/AdmissionStatus";
 import { fetchState, type AdmissionState } from "@/lib/admission-settings";
 import { localize, type Lang } from "@/lib/i18n";
+import { useEveryMinute } from "@/lib/use-every-minute";
 
 // Dakhle ki taza haalat. Safha cache se aata hai (purana ho sakta hai), is liye khulte hi, phir har
 // minute, aur tab par wapas aane par database se poochte hain. Jawab na aaye to pichhli haalat rehti hai.
@@ -15,18 +16,7 @@ function useLiveState(initial: AdmissionState) {
     if (state) setLive({ from: initial, state });
     return state;
   }, [initial]);
-  useEffect(() => {
-    const check = () => {
-      if (!document.hidden) void refresh();
-    };
-    check();
-    const timer = setInterval(check, 60000);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [refresh]);
+  useEveryMinute(refresh);
   // Server se nayi haalat aa jaye to wo chalegi
   return { state: live.from === initial ? live.state : initial, refresh };
 }

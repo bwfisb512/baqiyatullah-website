@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useAdmission } from "@/components/AdmissionLive";
 import { PrintCard, type PrintData, type PrintSetup } from "@/components/AdmissionPrint";
+import { useHideDonateBar } from "@/components/DonateBar";
 import { Icon, Ltr } from "@/components/ui";
 import {
   documentKinds, fatherAliveValue, fatherDeceasedValue, plainDigits, submitOnce,
@@ -56,6 +57,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   const centres = settings.centres.filter((c) => c.on);
   const uid = useId();
   const form = useRef<HTMLFormElement>(null);
+  useHideDonateBar(form); // Highlights patti form ke upar na aaye
   const success = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
   const submission = useRef<Submission | null>(null);
