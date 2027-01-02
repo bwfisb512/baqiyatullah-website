@@ -805,6 +805,16 @@ alter table public.admissions add constraint admissions_applying_class_check che
 alter table public.admissions drop constraint if exists admissions_test_centre_check;
 alter table public.admissions add constraint admissions_test_centre_check check (length(test_centre) <= 50);
 
+-- Dakhla form ke naye khane: "admission-fields.sql" jaisa hi.
+alter table public.admissions
+  add column if not exists gender text check (gender in ('Male', 'Female')),
+  add column if not exists religion text check (length(religion) <= 100),
+  add column if not exists father_cnic text check (length(father_cnic) <= 30),
+  add column if not exists mother_status text check (mother_status in ('Alive', 'Deceased')),
+  add column if not exists father_death_date date,
+  add column if not exists mother_death_date date,
+  add column if not exists last_class text check (length(last_class) <= 100);
+
 -- 4) Pakka taala (restrictive): band ho to website ke baghair bhi darkhwast nahi aa sakti.
 --    Purani "website can insert" policy waisi hi hai. Atiyat aur paigham par asar nahi.
 drop policy if exists "only while admissions are open" on public.admissions;

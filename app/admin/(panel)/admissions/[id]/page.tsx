@@ -8,8 +8,8 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { formatDate } from "@/lib/admin/format";
 import { adminClient } from "@/lib/admin/session";
 import { documentKinds, type DocumentKind } from "@/lib/admission";
-import type { PrintData } from "@/components/AdmissionPrint";
-import { choiceLabel, toInput } from "@/lib/admission-settings";
+import { toPrintData, uploadedKinds } from "@/lib/admission-print";
+import { toInput } from "@/lib/admission-settings";
 import { getAdmissionState } from "@/lib/admission-state";
 import { loadAppearance, loadContent } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
@@ -41,16 +41,29 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
     {
       title: "Student",
       rows: [
-        ["Name", a.student_name], ["Father's name", a.father_name], ["Father's status", fatherStatus], ["Date of birth", a.date_of_birth],
-        ["Nationality", a.nationality], ["B-Form number", a.b_form_no], ["Class applying for", a.applying_class], ["Entry test centre", a.test_centre],
-        ...old([["Current class (old form)", a.current_class], ["Previous school (old form)", a.previous_school]]),
+        ["Name", a.student_name], ["Father's name", a.father_name], ["Father's CNIC", a.father_cnic], ["Gender", a.gender], ["Date of birth", a.date_of_birth],
+        ["Religion", a.religion], ["Nationality", a.nationality], ["B-Form number", a.b_form_no],
+      ],
+    },
+    {
+      title: "Parents",
+      rows: [
+        ["Father's status", fatherStatus], ["Mother's status", a.mother_status],
+        ["Date of father's death", a.father_death_date], ["Date of mother's death", a.mother_death_date],
+      ],
+    },
+    {
+      title: "Education",
+      rows: [
+        ["Class applying for", a.applying_class], ["Entry test centre", a.test_centre], ["Last class passed", a.last_class], ["Previous school", a.previous_school],
+        ...old([["Current class (old form)", a.current_class]]),
       ],
     },
     {
       title: "Guardian and contact",
       rows: [
-        ["Name", a.guardian_name], ["Relationship", a.guardian_relation], ["Contact number", a.guardian_phone], ["WhatsApp", a.whatsapp_no], ["Address", a.address],
-        ...old([["CNIC (old form)", a.guardian_cnic], ["Notes (old form)", a.notes]]),
+        ["Name", a.guardian_name], ["Relationship", a.guardian_relation], ["CNIC", a.guardian_cnic], ["Contact number", a.guardian_phone], ["WhatsApp", a.whatsapp_no], ["Address", a.address],
+        ...old([["Notes (old form)", a.notes]]),
       ],
     },
     { title: "Fee and declaration", rows: [["Transaction ID", a.transaction_id], ["Declaration accepted", a.declaration_accepted ? "Yes" : null]] },
@@ -62,12 +75,9 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
     const { t } = await loadContent(Promise.resolve({ lang }));
     const { logo } = await loadAppearance(lang);
     const f = t.forms.admission;
-    const data: PrintData = {
-      tracking: a.tracking_no, submitted: toInput(a.created_at).slice(0, 10), studentName: a.student_name, fatherName: a.father_name, birth: a.date_of_birth,
-      nationality: a.nationality, bForm: a.b_form_no, fatherStatus: a.father_status, className: choiceLabel(settings.classes, a.applying_class, lang),
-      previousSchool: a.previous_school, guardianName: a.guardian_name, relation: a.guardian_relation, cnic: a.guardian_cnic, phone: a.guardian_phone,
-      address: a.address, centre: choiceLabel(settings.centres, a.test_centre, lang), whatsapp: a.whatsapp_no, transaction: a.transaction_id,
-      uploaded: documents.filter((d) => d.given).map((d) => d.kind), declared: a.declaration_accepted === true,
+    const saved = { tracking: a.tracking_no, submitted: toInput(a.created_at).slice(0, 10), uploaded: uploadedKinds(a) };
+    const data = {
+      ...toPrintData(a, saved, { lang, settings, genders: f.genderOptions }),
       extra: old([["Current class (old form)", a.current_class], ["Notes (old form)", a.notes]]) as [string, string][],
     };
     const kinds = { receipt: f.receipt, "death-certificate": f.deathCertificate, photo: f.photo, "guardian-cnic": f.guardianCnicFile };
