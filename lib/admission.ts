@@ -1,7 +1,6 @@
 // Dakhla form ki pakki (fixed) values: public form, admin panel aur SQL teeno mein yehi hain.
-// Yahan kuch badlein to supabase/schema.sql + ek nayi SQL file mein bhi badlein (CHECK aur storage policy).
-export const applyClasses = ["5th", "6th"] as const;
-export const testCentres = ["Skardu", "Gilgit", "Parachinar", "Kohat", "BWF Islamabad"] as const;
+// Yahan kuch badlein to supabase/schema.sql + ek nayi SQL file mein bhi badlein (storage policy).
+// Classes, test centres aur fee yahan nahi: admin panel > Admission settings (lib/admission-settings.ts).
 
 export const fatherAliveValue = "حیات (نادار / مستحق)";
 export const fatherDeceasedValue = "وفات پا چکے";
@@ -17,8 +16,6 @@ export const documentKinds = {
   "guardian-cnic": { column: "guardian_cnic_path", title: "Parent or caretaker CNIC", photoOnly: false },
 } as const;
 export type DocumentKind = keyof typeof documentKinds;
-
-export const paperFormUrl = "/forms/admission-form.pdf";
 
 // Urdu / Arabic hindse (۰-۹, ٠-٩) ko 0-9 banana, space aur dash hatana
 export const plainDigits = (s: string) =>

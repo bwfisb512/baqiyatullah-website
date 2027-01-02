@@ -32,7 +32,7 @@ There is no test suite.
 - `shared.ts` is the fallback for payment details: update it whenever the published bank or wallet details change.
 - **Default copy lives in `lib/content/en.ts` and `lib/content/ur.ts`**, which have the same shape (`en` is typed as `Content = typeof ur`, so a missing key is a type error). Numbers that are the same in both (phones, email, bank, wallets) are in `lib/content/shared.ts`. Pages call `const { lang, t } = await loadContent(params)` from `@/lib/content`; client components get the strings they need as props (`text`, `labels`, …). Nothing may hardcode visible text, including form labels (`t.forms`). `en.ts` is an AI translation awaiting client review.
 - Each page's headings, intro lines and image paths are in a per-page object at the bottom of each file (`homePage`, …, `contactPage`) with `title` / `highlight` / `badge` / `metaTitle`. An empty `badge` or `sub` (used in `en.ts` where it would repeat the title) is not rendered.
-- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value` (admin display of old rows), `forms.admission.fatherAliveOptions[].value`, `forms.admission.classOptions[].value`, `forms.admission.centreOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them, and never expose them in the admin panel.
+- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value` (admin display of old rows), `forms.admission.fatherAliveOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them, and never expose them in the admin panel.
 - **Images** are uploads in the Supabase `site-media` bucket (the only remote host `next/image` accepts) or static files in `public/images/`, referenced by path strings (`"/images/x.jpg"`) from both content files, and rendered with `next/image`. In this Next.js version the `priority` prop is deprecated: use `preload` (LCP images) or `loading="eager"`.
 
 ### UI
@@ -64,25 +64,44 @@ There is no test suite.
 - **Schema and RLS:** these are defined in `supabase/schema.sql`, which is run manually in the Supabase SQL editor. The tables are `admissions`, `donations` and `messages`. The `anon` role may **only insert**, with checks `status = 'Pending'` (admissions) and `verified = false` (donations). So:
   - never chain `.select()` after an insert, because anon has no read access;
   - don't send `status` or `verified` values other than the defaults;
-  - if you add or rename a form field, update `schema.sql` as well.
+  - if you add or rename a form field, update `schema.sql` as well;
+  - a restrictive policy also refuses admissions while they are closed (see Admission settings). An RLS refusal is error `42501`.
 - Admission tracking numbers (`BWF-YY-NNNNN`) are generated client-side by `submitOnce` in `lib/admission.ts`.
-- Existing databases are upgraded with `supabase/admission-update.sql`; `schema.sql` and `admin.sql` already include it for new ones. Keep all three in step.
+- Existing databases are upgraded with `supabase/admission-update.sql`, then `supabase/admission-settings.sql`; `schema.sql` and `admin.sql` already include both for new ones. Keep them in step.
 - `.github/workflows/keep-alive.yml` pings `rest/v1/content_published` every 3 days so the free Supabase project doesn't pause (`messages` returns 401 to anon). Renaming that table breaks the workflow.
 
 ### Admission form and uploaded documents
 
-- `lib/admission.ts` holds the fixed values (classes, test centres, father status, document kinds, bucket name). The SQL repeats them in CHECK constraints and the storage policy, so a new class or centre also needs a SQL change.
-- Order in `AdmissionForm`: validate, upload files (`lib/upload.ts`, straight to Storage with XHR for progress), then insert the row with the file paths. Success is shown only after the row is saved. Uploaded files are not sent again on retry, and the unique `submission_id` stops a lost reply from creating a second row.
+- `lib/admission.ts` holds the fixed values (father status, document kinds, bucket name); the storage policy repeats the document kinds. Classes, test centres and the fee come from Admission settings.
+- Order in `AdmissionForm`: validate, ask the database whether admissions are still open, upload files (`lib/upload.ts`, straight to Storage with XHR for progress), then insert the row with the file paths. Success is shown only after the row is saved. Uploaded files are not sent again on retry, and the unique `submission_id` stops a lost reply from creating a second row.
 - `current_class`, `previous_school`, `guardian_cnic` and `notes` belong to the old form: no longer sent, still shown in the admin panel. `guardian_phone` is the contact number. `guardian_name` is NOT NULL, so the father's name with relation `Father` is saved when he is alive and no guardian is given.
 - Labels have no `*`; the form adds it to required fields.
 - **`admission-documents` is a private bucket with children's documents.** Never make it public and never use `site-media` for them. Anon may only insert `<random uuid>/<kind>.<ext>`; only owners can read, and restrictive policies keep it closed even if a broad policy is added. The admin panel opens files with `openDocument` (60-second signed URL). Never put names, B-Form or CNIC numbers in paths, URLs or logs, and never send paths to the browser or the CSV.
 - `supabase/test-documents.mjs` checks these rules against the real project.
-- The blank paper form is `public/forms/admission-form.pdf` (the client's file: don't edit or regenerate it).
+- The blank paper form is `public/forms/admission-form.pdf` (the client's file: don't edit or regenerate it). The site no longer links to it.
+
+### Printed admission form
+
+- `components/AdmissionPrint.tsx` is the filled A4 form, in the order of the PDF, used by the success screen (`PrintCard`) and the admin detail page (`components/admin/PrintButton.tsx`). Anything the online form doesn't ask is a blank line.
+- It is built from data in memory (the photo is a blob URL). Never put this data in a URL, storage or a log. The admin reprint leaves out the fee and test date, because they aren't saved with the application and may have changed.
+- `PrintSheet` is a portal in `<body>`. It sets `data-print-form` on `<html>`, and the print CSS at the end of `globals.css` then hides everything else. It uses its own `ps-*` classes, not Tailwind, because the admin panel prints Urdu from an English page. Don't make it `display: none` on screen: the Urdu font would not load in time.
+- Labels are in `forms.admissionPrint`. The affidavit is a legal text in `lib/content/shared.ts`, printed in English in both languages until the client approves an Urdu version.
+
+### Admission settings (open / closed)
+
+- One row in `admission_settings`, edited at `/admin/admission-settings` (owner only, saved live with no draft). Nobody has direct table access: `admission_state()` is the public read and `admission_settings_save()` the owner-only write, with a `revision` check. A trigger writes old and new values to the audit log.
+- **The database decides, using its own clock.** `admission_open()`: the switch is on, or `opens_at` has passed, and `closes_at` has not. Saving never accepts a past date, so an old opening date can't reopen closed admissions. Restrictive policies on `admissions` and on uploads to `admission-documents` enforce it for anon. Donations and messages are not affected.
+- **Caching:** `getAdmissionState()` (`lib/admission-state.ts`, tag `admission-settings`) is cached for 5 minutes. Saving calls `updateTag`, so manual changes show at once. A scheduled change doesn't clear any cache, so `AdmissionLive` also asks the database when the page opens, every minute, and when the tab becomes visible. Don't rely on the cached page alone.
+- If Supabase can't be reached, or the SQL hasn't been run, pages use `defaultState` in `lib/admission-settings.ts` (open). The database still refuses while closed.
+- Once someone starts filling in the form it is never removed from the page (`WhenOpen`): sending is turned off and their answers stay.
+- Classes and centres are `{ value, en, ur, on }`. `value` is stored in applications, so it can't be renamed or removed, only turned off. The insert policy accepts only values that are on.
+- Format dates with `dayText` / `momentText` (Pakistan time, no `Intl`, so server and browser always match).
+- `supabase/test-admission-settings.mjs` checks the locks against the real project without saving any rows.
 
 ### Admin panel (`/admin`)
 
 - `app/admin/` has its own root layout (English, noindex). Pages behind login are in `app/admin/(panel)/`; UI is in `components/admin/`, server code in `lib/admin/`. Labels are plain English with Urdu help through `UrduHelp`. Admin strings are inline, not in the content files.
-- **Every page and every server action calls `requireAdmin()` or `requireAdmin("owner")` first** (content sections use `guardSection`). `proxy.ts` is only a first filter; RLS is the real protection. Editors manage content; owners also manage admissions, donations, messages, payment details, users and the activity log.
+- **Every page and every server action calls `requireAdmin()` or `requireAdmin("owner")` first** (content sections use `guardSection`). `proxy.ts` is only a first filter; RLS is the real protection. Editors manage content; owners also manage admissions, admission settings, donations, messages, payment details, users and the activity log.
 - `adminClient()` (`lib/admin/session.ts`) uses the logged-in user's httpOnly cookie. Never use the `service_role` key. The public client in `lib/supabase.ts` keeps no session, so public forms stay `anon` while an admin is logged in.
 - **Children's data:** never cache it, log it, or put it in a URL or page title. Searches go through RPCs (POST); admissions use `search_admission_forms` (`search_admissions` is the older version, kept for compatibility). CSV cells go through `csvCell` (formula injection).
 - **Publishing:** drafts are in `content_drafts` (with a `revision` for conflicts). The `publish_section` RPC writes a version and the live row, then `updateTag("content")` refreshes both languages. Payment also needs a password entered in the last 5 minutes, which the database checks. Restoring a version only creates a draft.

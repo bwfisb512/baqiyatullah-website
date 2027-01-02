@@ -2,12 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdmissionDetail from "@/components/admin/AdmissionDetail";
 import DocumentButton from "@/components/admin/DocumentButton";
+import PrintButton from "@/components/admin/PrintButton";
 import { Card, PageTitle, UrduHelp } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formatDate } from "@/lib/admin/format";
 import { adminClient } from "@/lib/admin/session";
 import { documentKinds, type DocumentKind } from "@/lib/admission";
-import { loadContent } from "@/lib/content";
+import type { PrintData } from "@/components/AdmissionPrint";
+import { choiceLabel, toInput } from "@/lib/admission-settings";
+import { getAdmissionState } from "@/lib/admission-state";
+import { loadAppearance, loadContent } from "@/lib/content";
+import type { Lang } from "@/lib/i18n";
 
 // Unwan mein bache ka naam nahi: browser ki history mein bhi na jaye
 export const metadata = { title: "Admission application" };
@@ -50,6 +55,25 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
     },
     { title: "Fee and declaration", rows: [["Transaction ID", a.transaction_id], ["Declaration accepted", a.declaration_accepted ? "Yes" : null]] },
   ];
+
+  // Dobara print. Fee aur test ki tareekh nahi chhapti: wo ab badal chuki ho sakti hai, aur row mein save nahi hoti.
+  const settings = await getAdmissionState();
+  const printForm = async (lang: Lang) => {
+    const { t } = await loadContent(Promise.resolve({ lang }));
+    const { logo } = await loadAppearance(lang);
+    const f = t.forms.admission;
+    const data: PrintData = {
+      tracking: a.tracking_no, submitted: toInput(a.created_at).slice(0, 10), studentName: a.student_name, fatherName: a.father_name, birth: a.date_of_birth,
+      nationality: a.nationality, bForm: a.b_form_no, fatherStatus: a.father_status, className: choiceLabel(settings.classes, a.applying_class, lang),
+      previousSchool: a.previous_school, guardianName: a.guardian_name, relation: a.guardian_relation, cnic: a.guardian_cnic, phone: a.guardian_phone,
+      address: a.address, centre: choiceLabel(settings.centres, a.test_centre, lang), whatsapp: a.whatsapp_no, transaction: a.transaction_id,
+      uploaded: documents.filter((d) => d.given).map((d) => d.kind), declared: a.declaration_accepted === true,
+      extra: old([["Current class (old form)", a.current_class], ["Notes (old form)", a.notes]]) as [string, string][],
+    };
+    const kinds = { receipt: f.receipt, "death-certificate": f.deathCertificate, photo: f.photo, "guardian-cnic": f.guardianCnicFile };
+    return { data, setup: { lang, name: t.site.name, logo, text: t.forms.admissionPrint, documents: t.admission.requiredDocuments, kinds } };
+  };
+  const forms = { en: await printForm("en"), ur: await printForm("ur") };
   return (
     <>
       <Link href="/admin/admissions" className="text-sm font-semibold text-brand-800 underline">All admissions</Link>
@@ -81,6 +105,7 @@ export default async function AdmissionPage({ params }: PageProps<"/admin/admiss
               ))}
             </ul>
           </Card>
+          <PrintButton id={a.id} hasPhoto={!!a.photo_path} forms={forms} />
           <p className="text-sm text-muted">Received {formatDate(a.created_at)}</p>
         </div>
         <AdmissionDetail key={`${a.id}-${a.status}`} id={a.id} status={a.status} notes={notes.data} />

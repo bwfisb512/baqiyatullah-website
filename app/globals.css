@@ -288,6 +288,222 @@
     }
   }
 
+  /* ---------- Chhapne wala dakhla form (components/AdmissionPrint.tsx) ----------
+     <html data-print-form> = form tayyar hai: print mein sirf yehi chhapta hai (header, footer, donate patti nahi).
+     Screen par display:none nahi, warna browser Urdu font pehle se download nahi karta. */
+  .print-sheet {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    background: #fff;
+    color: #000;
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  html:not([data-print-form]) .print-sheet {
+    display: none;
+  }
+  .print-sheet[lang="ur"] {
+    font-family: var(--font-nastaliq), var(--font-inter), serif;
+    font-size: 9.5pt;
+    line-height: 1.9;
+  }
+  /* Log jo likhte hain (naam, pata) wo form ke khanon wale font mein: Inter / Naskh */
+  .print-sheet :is(.ps-value, .ps-fill, .ps-top bdi) {
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+  }
+  .ps-header {
+    display: grid;
+    grid-template-columns: 27mm 1fr 30mm;
+    gap: 4mm;
+    align-items: start;
+    text-align: center;
+  }
+  .ps-logo {
+    width: 27mm;
+    height: 27mm;
+    object-fit: contain;
+  }
+  .ps-org {
+    font-size: 15pt;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .print-sheet[lang="ur"] .ps-org {
+    line-height: 1.9;
+  }
+  .ps-name h1 {
+    display: inline-block;
+    margin: 1mm 0;
+    border: 1.5px solid #000;
+    border-radius: 2mm;
+    padding: 0.5mm 5mm;
+    font-weight: 800;
+  }
+  .ps-small {
+    font-size: 8.5pt;
+  }
+  .ps-photo {
+    display: grid;
+    place-items: center;
+    width: 30mm;
+    height: 38mm;
+    border: 1.5px solid #000;
+    overflow: hidden;
+  }
+  .ps-photo img {
+    width: 100%;
+    height: 38mm;
+    object-fit: contain;
+  }
+  .ps-part,
+  .ps-copy {
+    margin-top: 2.5mm;
+  }
+  .print-sheet h2 {
+    font-size: 1.1em;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    break-after: avoid;
+  }
+  .ps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7mm;
+  }
+  .ps-wide {
+    grid-column: 1 / -1;
+  }
+  .ps-row {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    min-width: 0;
+    padding-top: 1mm;
+    break-inside: avoid;
+  }
+  .ps-label {
+    flex-shrink: 0;
+    max-width: 60%;
+  }
+  /* Lamba naam ya pata kat-ta nahi: agli line par jata hai */
+  .ps-value {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.45em;
+    border-bottom: 1px solid #000;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ps-ticks {
+    display: flex;
+    gap: 7mm;
+  }
+  .ps-tick {
+    white-space: nowrap;
+  }
+  .ps-box {
+    display: inline-grid;
+    place-items: center;
+    width: 4mm;
+    height: 4mm;
+    border: 1.2px solid #000;
+    font: 700 9pt/1 sans-serif;
+    vertical-align: middle;
+  }
+  .ps-note {
+    margin-top: 3mm;
+    border: 1.5px solid #000;
+    padding: 1.5mm 3mm;
+    font-weight: 700;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .ps-page {
+    break-before: page;
+  }
+  .ps-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 5mm;
+    border-bottom: 1px solid #999;
+    font-size: 9pt;
+  }
+  .ps-top bdi {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ps-top span {
+    flex-shrink: 0;
+  }
+  .ps-affidavit {
+    margin-top: 8mm;
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.6;
+  }
+  .ps-affidavit p,
+  .ps-affidavit ol {
+    margin-top: 4mm;
+  }
+  .ps-affidavit ol {
+    list-style: decimal;
+    padding-inline-start: 8mm;
+  }
+  .ps-fill {
+    border-bottom: 1px solid #000;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ps-sign {
+    margin-top: 6mm;
+    break-inside: avoid; /* dastkhat ki lakeerein alag panne par akeli na rahen */
+    max-width: 130mm;
+  }
+  .ps-sign .ps-row {
+    padding-top: 4.5mm;
+  }
+  .ps-office {
+    margin-top: 6mm;
+  }
+  .ps-office > .ps-row {
+    max-width: 140mm;
+    padding-top: 3.5mm;
+  }
+  .ps-stamp {
+    margin-top: 5mm;
+    min-height: 12mm;
+    font-weight: 700;
+  }
+  .ps-documents {
+    margin-top: 2mm;
+    list-style: decimal;
+    padding-inline-start: 8mm;
+  }
+  .ps-documents li {
+    padding-top: 1mm;
+  }
+  .ps-documents li > span:first-child {
+    display: inline-block;
+    width: 110mm;
+  }
+  .ps-copy {
+    margin-top: 8mm;
+    border-top: 2px dashed #000;
+    padding-top: 4mm;
+    break-inside: avoid;
+  }
+  .ps-center {
+    text-align: center;
+  }
+
   /* Gehre hisson par halke nuqte (dots) wala pattern */
   .pattern {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
@@ -340,5 +556,29 @@
   96.9% {
     opacity: calc(0.45 * var(--beat));
     transform: scale(1.1);
+  }
+}
+
+/* Chhapna (print). Layer se bahar, taa ke Tailwind ki classes ke upar rahe. */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+  html[data-print-form] body {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+  html[data-print-form] body > :not(.print-sheet) {
+    display: none !important;
+  }
+  html[data-print-form] .print-sheet {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    visibility: visible;
   }
 }

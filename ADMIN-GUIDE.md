@@ -17,6 +17,7 @@ There are two kinds of accounts:
 |---|---|---|
 | Website text, photos, contact details, colours, SEO | Yes | Yes |
 | Admissions, donations, messages | No | Yes |
+| Opening and closing admissions | No | Yes |
 | Bank and wallet details | No | Yes |
 | Admin users, activity log | No | Yes |
 
@@ -61,19 +62,52 @@ Donate page and check it once more. Tell your developer too, so the backup copy 
   a shared computer.
 - Check the fee yourself: compare the receipt and the transaction ID with the bank or
   Easypaisa account. The website does not check payments.
+- Press **Print in English** or **Print in Urdu** to print the family's filled form again, for
+  example if they lost it. Choose "Save as PDF" in the print window to save a file. It contains
+  private data: give it only to the family.
 - Older applications were sent with the old form. Their answers are marked "old form".
 - **Download as CSV** makes an Excel file. It contains children's private data: keep it
   safe, do not send it on WhatsApp, and delete it when you no longer need it.
+
+### Open or close admissions
+
+Open **Admission settings**.
+
+1. Choose **Open** or **Closed**.
+2. If you want, add a date and time (Pakistan time):
+   - **Closed** with an opening date: admissions open by themselves on that date. You can also
+     add a closing date.
+   - **Open** with a closing date: admissions close by themselves on that date.
+3. Write the notices in English and Urdu. If you leave them empty, a standard sentence is shown.
+4. Look at the **Preview** in both languages.
+5. Press **Save** and confirm. The website changes straight away. There is no draft here.
+
+Good to know:
+
+- When closed, the form is hidden and nobody can send an application or document. Donations and
+  messages keep working.
+- After a date in the schedule, pages that are already open change within about a minute.
+- If admissions close while a family is filling in the form, they see a message and their answers
+  stay on the page, but they cannot send it.
+- The entry test date and the fee are also changed here. The bank details are not: they come from
+  **Payment details**.
+- **Classes and test centres:** press **Add another** for a new one and write both names. Check
+  the spelling before saving: the English name is saved in applications and cannot be changed or
+  removed later. To stop using one, untick **Available**. Old applications do not change.
+- Tick **Show the notice at the top of the home page too** if visitors should see it there.
+- Every change is in the **Activity log**, with the old and new values. Automatic opening and
+  closing is not listed there, but the dates you saved are.
 
 ### Admission form text
 
 Open **Website content**, then **Admission page**. You can change the important information,
 the labels, the error messages and the text after sending.
 
-- If the fee changes, change it in **Important information** and in **Form: fee**.
+- The fee, classes, test centres and notices are in **Admission settings**, not here.
+- The words on the printed form are under **Printed form**. Only your developer can change the
+  affidavit.
 - Bank and Easypaisa numbers come from **Payment details**. Keep the name "Easypaisa" there,
   because the form finds that wallet by its name.
-- Your developer must add a new class or test centre, or replace the PDF.
 
 ### Storage space
 

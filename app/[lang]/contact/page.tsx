@@ -78,6 +78,16 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         <div className="overflow-hidden rounded-2xl border border-brand-200 shadow-sm">
           <iframe title={contactPage.mapTitle} src={mapSrc} className="h-[380px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
+        <div className="mt-5 text-center">
+          <a
+            href={site.mapUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-btn bg-brand-700 px-6 py-3 font-bold text-white transition hover:bg-brand-800"
+          >
+            <Icon name="pin" className="h-5 w-5" /> {contactPage.directionsButton}
+          </a>
+        </div>
       </section>
 
       <section className="container-x max-w-4xl py-20">

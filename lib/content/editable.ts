@@ -60,6 +60,11 @@ const formats: Record<Format, [RegExp, string]> = {
   whatsapp: [/^[1-9]\d{9,14}$/, "Use digits only, starting with the country code, for example 923001234567."],
   email: [/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/, "This email does not look right."],
   url: [/^https:\/\/[^\s<>"'\\@]+$/, "The link must start with https://"],
+  // Sirf Google Maps: maps.app.goo.gl, goo.gl/maps, google.com(.pk)/maps, maps.google.com. ".." mana hai (google ke doosre safhon par na jaye)
+  mapUrl: [
+    /^(?!.*(?:\.|%2e){2})https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.(?:com|[a-z]{2}|com?\.[a-z]{2})\/maps[/?]|maps\.google\.(?:com|[a-z]{2}|com?\.[a-z]{2})\/)[^\s<>"'\\]+$/i,
+    "Use a Google Maps link, for example https://maps.app.goo.gl/...",
+  ],
   digits: [/^\d[\d-]{2,23}$/, "Use digits only."],
   iban: [/^PK\d{2}[A-Z]{4}\d{16}$/, "A Pakistani IBAN has 24 characters, for example PK00ABCD0000000000000000."],
   arabic: [/^.{1,1000}$/u, "Please keep this under 1000 letters."],

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { HomeAdmission } from "@/components/AdmissionLive";
 import { Arrow, Badge, Button, DonateCta, HadithBlock, HeartDoodle, HeartIcon, Highlight, Icon, Ltr, Photo, QuoteCards, SectionTitle } from "@/components/ui";
+import { getAdmissionState } from "@/lib/admission-state";
 import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
@@ -19,6 +21,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const alt = await loadAlt(lang);
   const { logo } = await loadAppearance(lang);
   const { site, labels, team, pillars, intro, highlights, objectives, programs, facilities, bank, wallets } = t;
+  const settings = await getAdmissionState();
+  const { phones, whatsapp, email, address } = site;
   const { hero, welcome, mission, activities, hostel, sponsorship } = t.homePage;
   const link = (path: string) => localize(lang, path);
   const featured = programs[0];
@@ -26,6 +30,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
+      {/* Dakhle ka notice: sirf jab admin panel > Admission settings mein on ho */}
+      <HomeAdmission initial={settings} lang={lang} text={t.admissionPage.status} contact={{ phones, whatsapp, email, address }} />
+
       {/* ===== HERO: beech mein unwan, neeche teen tasveerein ===== */}
       <section className="relative overflow-hidden">
         <HeartDoodle className="absolute -end-6 top-40 hidden w-32 text-brand-500/50 xl:block" />

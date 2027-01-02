@@ -8,6 +8,7 @@ import type { Role } from "@/lib/admin/auth";
 const items: { href: string; label: string; owner?: boolean }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/admissions", label: "Admissions", owner: true },
+  { href: "/admin/admission-settings", label: "Admission settings", owner: true },
   { href: "/admin/donations", label: "Donations", owner: true },
   { href: "/admin/messages", label: "Messages", owner: true },
   { href: "/admin/content", label: "Website content" },
