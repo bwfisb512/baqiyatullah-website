@@ -35,9 +35,9 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
           <CheckList items={hostelActivities} cols={2} />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Photo src={system.images[0]} alt={alt(system.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={system.images[1]} alt={alt(system.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={system.images[2]} alt={alt(system.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
+          <Photo src={system.images[0]} alt={alt(system.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={system.images[1]} alt={alt(system.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={system.images[2]} alt={alt(system.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 42vw" />
         </div>
       </section>
 
@@ -74,9 +74,9 @@ export default async function HostelPage({ params }: PageProps<"/[lang]/hostel">
       {/* Medical */}
       <section className="container-x grid items-center gap-12 py-20 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-3">
-          <Photo src={medical.images[0]} alt={alt(medical.images[0])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
-          <Photo src={medical.images[1]} alt={alt(medical.images[1])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={medical.images[2]} alt={alt(medical.images[2])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 300px" />
+          <Photo src={medical.images[0]} alt={alt(medical.images[0])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 42vw" />
+          <Photo src={medical.images[1]} alt={alt(medical.images[1])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={medical.images[2]} alt={alt(medical.images[2])} className="aspect-[4/3]" sizes="(max-width: 1024px) 50vw, 21vw" />
         </div>
         <div>
           <SectionTitle badge={medical.badge} title={medical.title} highlight={medical.highlight} text={medical.text} />

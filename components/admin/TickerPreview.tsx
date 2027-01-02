@@ -23,7 +23,7 @@ export default function TickerPreview({ data }: { data: SectionData }) {
   return (
     <Card>
       <h2 className="text-lg font-bold">Live preview</h2>
-      <p className="mt-1 text-sm text-muted">This is how the strip looks right now, with changes you have not saved. Captions outside their dates and hidden captions are not shown. If nothing appears, visitors see no strip.</p>
+      <p className="line-width mt-1 text-sm text-muted">This is how the strip looks right now, with changes you have not saved. Captions outside their dates and hidden captions are not shown. If nothing appears, visitors see no strip.</p>
       {(["en", "ur"] as const).map((lang) => (
         <div key={lang} className="mt-4">
           <p className="mb-1 text-sm font-semibold text-muted">{lang === "en" ? "English" : "Urdu"}</p>

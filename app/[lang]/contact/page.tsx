@@ -76,7 +76,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
       <section className="container-x">
         <div className="overflow-hidden rounded-2xl border border-brand-200 shadow-sm">
-          <iframe title={contactPage.mapTitle} src={mapSrc} className="h-[380px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          <iframe title={contactPage.mapTitle} src={mapSrc} className="h-96 2xl:h-[30rem] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
         <div className="mt-5 text-center">
           <a
@@ -90,7 +90,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
         </div>
       </section>
 
-      <section className="container-x max-w-4xl py-20">
+      <section className="container-x form-width py-20">
         <SectionTitle badge={contactPage.faqs.badge} title={contactPage.faqs.title} highlight={contactPage.faqs.highlight} center />
         <div className="grid gap-3">
           {faqs.map((f, i) => (
@@ -101,7 +101,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
                   <Icon name="plus" className="h-4 w-4" />
                 </span>
               </summary>
-              <p className="mt-3 text-muted">{f.a}</p>
+              <p className="line-width mt-3 text-muted">{f.a}</p>
             </details>
           ))}
         </div>

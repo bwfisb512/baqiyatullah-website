@@ -80,6 +80,31 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    --page: 1176px; /* mawad ki chorai (.container-x), kinaron ki khali jagah ke baghair */
+  }
+
+  /* ---------- Bari screen: chorai aur size ----------
+     1536px: 1320px, 1920px: 1520px, 2560px aur upar: 1800px. Beech mein aahista barhta hai.
+     html ka font-size barhne se rem wali har cheez (likhai, khali jagah, button, icon) sath barhti hai:
+     1920px par 106%, 2560px par 120%, 3840px par 125% (had). Is liye nayi cheezon mein px nahi, rem.
+     Sirf screen: chhapne wale form par asar nahi. */
+  @media screen and (min-width: 1536px) {
+    html {
+      --page: calc(1320px + (100vw - 1536px) * 0.5208);
+      font-size: calc(100% + (100vw - 1536px) * 0.0026);
+    }
+  }
+  @media screen and (min-width: 1920px) {
+    html {
+      --page: calc(1520px + (100vw - 1920px) * 0.4375);
+      font-size: calc(106.25% + (100vw - 1920px) * 0.00344);
+    }
+  }
+  @media screen and (min-width: 2560px) {
+    html {
+      --page: 1800px;
+      font-size: calc(120% + (min(100vw, 3840px) - 2560px) * 0.000625);
+    }
   }
 
   /* Urdu safhe: sari likhai Noto Nastaliq Urdu mein.
@@ -166,15 +191,32 @@
   }
 
   .container-x {
+    --side: 1.25rem;
     width: 100%;
-    max-width: 1240px;
+    max-width: calc(var(--page) + 2 * var(--side));
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: var(--side);
   }
   @media (min-width: 768px) {
     .container-x {
-      padding-inline: 2rem;
+      --side: 2rem;
     }
+  }
+  /* Form wale hisse: poori chorai nahi. Laptop par 1000px, bari screen par 1200px. */
+  .container-x.form-width {
+    --page: 1000px;
+  }
+  @media (min-width: 1536px) {
+    .container-x.form-width {
+      --page: 1200px;
+    }
+  }
+  /* Lambi likhai ki line: taqreeban 75 huroof */
+  .line-width {
+    max-width: 36em;
+  }
+  html[lang="ur"] .line-width {
+    max-width: 27em;
   }
 
   /* Forms */
@@ -193,7 +235,10 @@
     border-radius: 10px;
     padding: 0.6rem 0.85rem;
     font: inherit;
+    font-size: max(1rem, 16px); /* 16px se kam ho to iPhone khana chhoote hi zoom kar deta hai */
     line-height: 1.6;
+    min-height: 2.75rem; /* 44px: ungli ke liye */
+    scroll-margin-block: 10rem 2rem; /* Tab se aane par khana header ke neeche na chhupe */
   }
   /* Urdu forms ke khane (input): Nastaliq bohat lamba hai, is liye yahan Naskh */
   html[lang="ur"] .field :is(input, select, textarea) {
@@ -275,8 +320,8 @@
   }
   /* Zaban wali patti khuli ho, form screen par ho, ya kisi khane mein likha ja raha ho (keyboard) */
   :is(.donate-bar, .ticker-bar)[data-hidden="true"],
-  html[data-form-in-view] :is(.donate-bar, .ticker-bar),
-  body:has(:is(input, select, textarea):focus) :is(.donate-bar, .ticker-bar) {
+  html[data-form-in-view] :is(.donate-bar, .ticker-bar, .lang-banner),
+  body:has(:is(input, select, textarea):focus) :is(.donate-bar, .ticker-bar, .lang-banner) {
     opacity: 0;
     visibility: hidden;
     transition: none; /* chhupna foran: tez scroll par bhi patti form ke upar na aaye */

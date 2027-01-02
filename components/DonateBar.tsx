@@ -18,7 +18,7 @@ export default function DonateBar({ lang, text, button }: { lang: Lang; text: st
   return (
     <div data-hidden={lang === "en" && !chosen} className="donate-bar border-t border-brand-200 bg-white shadow-[0_-6px_18px_-8px_rgba(11,79,92,0.3)] md:hidden">
       <div className="container-x flex h-15 items-center justify-between gap-3">
-        <p className="line-clamp-2 min-w-0 text-sm leading-tight font-semibold text-brand-900 rtl:line-clamp-1 rtl:leading-[2.4]">{text}</p>
+        <p className="line-clamp-2 min-w-0 text-sm leading-tight font-semibold text-brand-900 rtl:py-1 rtl:text-[0.8125rem] rtl:leading-[1.9]">{text}</p>
         <Link href={localize(lang, "/donate")} className="donate-link inline-flex h-11 shrink-0 items-center gap-2 rounded-btn bg-crimson-600 px-5 font-bold text-white transition hover:bg-crimson-700">
           <BeatingHeart /> {button}
         </Link>

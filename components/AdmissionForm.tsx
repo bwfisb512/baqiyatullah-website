@@ -11,6 +11,7 @@ import {
 } from "@/lib/admission";
 import { choiceLabel, dayText, feeText, toInput } from "@/lib/admission-settings";
 import type { Content } from "@/lib/content";
+import { showField } from "@/lib/show-field";
 import { saveForm } from "@/lib/supabase";
 import { prepareFile, uploadDocument, type Prepared } from "@/lib/upload";
 
@@ -36,11 +37,15 @@ function Label({ text, required, note }: { text: string; required?: boolean; not
 function ErrorText({ id, text }: { id: string; text?: string }) {
   return text ? <p id={id} className="mt-1 text-sm font-semibold text-red-700">{text}</p> : null;
 }
-function Part({ title, children }: { title: string; children: ReactNode }) {
+// n = hisse ka number. wide = sirf do column (documents): baqi hisson mein bari screen par teen.
+function Part({ n, title, wide, children }: { n: number; title: string; wide?: boolean; children: ReactNode }) {
   return (
-    <fieldset className="min-w-0 border-t border-brand-200 pt-6 first:border-0 first:pt-0">
-      <legend className="float-start mb-4 w-full text-xl font-bold text-brand-800 rtl:pb-1">{title}</legend>
-      <div className="clear-both grid gap-5 md:grid-cols-2">{children}</div>
+    <fieldset className="min-w-0 border-t border-brand-200 pt-8 first:border-0 first:pt-0">
+      <legend className="float-start mb-5 flex w-full items-center gap-3 text-xl font-bold text-brand-800 rtl:pb-1">
+        <span className="latin grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-700 text-base text-white">{n}</span>
+        {title}
+      </legend>
+      <div className={`clear-both grid gap-5 md:grid-cols-2 ${wide ? "" : "2xl:grid-cols-3"}`}>{children}</div>
     </fieldset>
   );
 }
@@ -149,7 +154,12 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   }
 
   // Pehli ghalti wale khane par le jana
-  const focusFirst = () => setTimeout(() => form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 0);
+  const focusFirst = () =>
+    setTimeout(() => {
+      const wrong = form.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+      wrong?.focus({ preventScroll: true });
+      showField(wrong);
+    }, 0);
 
   // Bhejna nakaam hua: kya is liye ke dakhla abhi band hua, ya class / centre hat gaya?
   async function explain(row: { applying_class: string; test_centre: string }) {
@@ -286,7 +296,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
     onChange: () => errors[name] && setError(name),
   });
   const input = (name: string, label: string, required: boolean, props: React.InputHTMLAttributes<HTMLInputElement> = {}, wide = false) => (
-    <div className={`field ${wide ? "md:col-span-2" : ""}`}>
+    <div className={`field ${wide ? "md:col-span-full" : ""}`}>
       <label htmlFor={uid + name}><Label text={label} required={required} /></label>
       <input {...bind(name, required)} maxLength={200} {...props} />
       <ErrorText id={errorId(name)} text={message(name)} />
@@ -307,7 +317,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
     const { photoOnly } = documentKinds[kind];
     const status = !doc ? "" : doc.path ? a.uploaded : doc.percent !== undefined ? a.uploading : !doc.file ? a.preparing : "";
     return (
-      <div className={`min-w-0 rounded-xl border p-4 ${errors[kind] ? "border-red-300 bg-red-50" : "border-brand-200 bg-brand-50/50"}`}>
+      <div data-field className={`min-w-0 rounded-xl border p-4 ${errors[kind] ? "border-red-300 bg-red-50" : "border-brand-200 bg-brand-50/50"}`}>
         <p id={`${uid}${kind}-label`} className="font-semibold"><Label text={label} required={required} note={required ? undefined : a.optional} /></p>
         <p id={`${uid}${kind}-help`} className="text-sm text-muted">{photoOnly ? a.photoTypes : a.fileTypes}</p>
         {doc && (
@@ -315,7 +325,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
             <div className="flex items-center gap-3">
               <bdi className="min-w-0 flex-1 truncate text-sm font-semibold">{doc.name}</bdi>
               {!sending && (
-                <button type="button" aria-label={`${a.removeFile}: ${clean(label)}`} onClick={() => setDoc(kind, undefined)} className="shrink-0 text-sm font-semibold text-red-700 underline">
+                <button type="button" aria-label={`${a.removeFile}: ${clean(label)}`} onClick={() => setDoc(kind, undefined)} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-red-700 underline">
                   {a.removeFile}
                 </button>
               )}
@@ -354,7 +364,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
             <label
               id={`${uid}${kind}-button`}
               htmlFor={uid + kind}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-btn border border-brand-700 bg-white px-4 py-2 text-sm font-bold text-brand-800 transition peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-700 hover:bg-brand-50"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-btn border border-brand-700 bg-white px-4 py-2 text-sm font-bold text-brand-800 transition peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-700 hover:bg-brand-50"
             >
               <Icon name="plus" className="h-4 w-4" /> {a.chooseFile}
             </label>
@@ -368,18 +378,18 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   const tick = "mt-1.5 h-5 w-5 shrink-0 accent-brand-700";
   return (
     <form ref={form} noValidate onSubmit={onSubmit} onInput={start} aria-busy={sending} className="grid gap-8 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-200 md:p-8">
-      <Part title={a.studentInfo}>
+      <Part n={1} title={a.studentInfo}>
         {input("student_name", a.studentName, true)}
         {input("father_name", a.fatherName, true)}
         {input("date_of_birth", a.dateOfBirth, true, { type: "date" })}
         {input("nationality", a.nationality, false, { defaultValue: a.nationalityDefault, maxLength: 100 })}
         {input("b_form_no", a.bForm, true, { inputMode: "numeric", maxLength: 20, placeholder: "xxxxx-xxxxxxx-x", className: "latin" })}
-        <div role="radiogroup" tabIndex={-1} aria-invalid={!!errors.father_status} aria-labelledby={`${uid}father-label`} aria-required aria-describedby={errors.father_status ? errorId("father_status") : undefined}>
+        <div data-field role="radiogroup" tabIndex={-1} aria-invalid={!!errors.father_status} aria-labelledby={`${uid}father-label`} aria-required aria-describedby={errors.father_status ? errorId("father_status") : undefined}>
           <p id={`${uid}father-label`} className="mb-1 text-[0.95rem] font-semibold"><Label text={a.fatherAlive} required /></p>
           <div className="flex flex-wrap gap-3">
             {/* value Urdu mein hi database mein jati hai (purani darkhwaston jaisi) */}
             {a.fatherAliveOptions.map((o) => (
-              <label key={o.value} className="flex min-w-24 cursor-pointer items-center gap-2 rounded-btn border border-brand-200 px-4 py-2 has-checked:border-brand-700 has-checked:bg-brand-50">
+              <label key={o.value} className="flex min-h-11 min-w-24 cursor-pointer items-center gap-2 rounded-btn border border-brand-200 px-4 py-2 has-checked:border-brand-700 has-checked:bg-brand-50">
                 <input
                   type="radio"
                   name="father_status"
@@ -406,8 +416,8 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
         {select("test_centre", a.testCentre, centres.map((c) => ({ value: c.value, label: c[lang] })))}
       </Part>
 
-      <Part title={a.guardianInfo}>
-        <div className="field md:col-span-2">
+      <Part n={2} title={a.guardianInfo}>
+        <div className="field md:col-span-2 2xl:col-span-1">
           <label htmlFor={`${uid}guardian_name`}><Label text={a.guardianName} required={orphan} /></label>
           <input {...bind("guardian_name", orphan)} maxLength={200} />
           <p className="mt-1 text-sm text-muted">{a.guardianHelp}</p>
@@ -420,7 +430,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
             {input("whatsapp_no", a.whatsappNumber, false, { type: "tel", maxLength: 25, placeholder: "03xx xxxxxxx", className: "latin" })}
           </div>
           {sameNumber && <p className="text-[0.95rem] font-semibold">{clean(a.whatsappNumber)}</p>}
-          <label className="mt-2 flex cursor-pointer items-start gap-2">
+          <label className="mt-1 flex min-h-11 cursor-pointer items-start gap-2 py-1.5">
             <input
               type="checkbox"
               checked={sameNumber}
@@ -436,37 +446,37 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
         {input("address", a.address, true, { maxLength: 500 }, true)}
       </Part>
 
-      <Part title={a.paymentInfo}>
-        <div className="md:col-span-2">
+      <Part n={3} title={a.paymentInfo}>
+        <div className="md:col-span-full">
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span>{a.feeLabel}:</span>
             <strong className="text-2xl text-brand-800">{feeText(settings.fee, lang)}</strong>
           </p>
-          <p className="mt-1 text-muted">{a.paymentText}</p>
+          <p className="line-width mt-1 text-muted">{a.paymentText}</p>
           {payment}
         </div>
         {input("transaction_id", a.transactionId, false, { maxLength: 100, autoComplete: "off", className: "latin" })}
       </Part>
 
-      <Part title={a.uploadsInfo}>
-        <p className="text-muted md:col-span-2">{a.uploadsText}</p>
+      <Part n={4} title={a.uploadsInfo} wide>
+        <p className="line-width text-muted md:col-span-2">{a.uploadsText}</p>
         {upload("receipt", a.receipt, true)}
         {orphan && upload("death-certificate", a.deathCertificate, true)}
         {upload("photo", a.photo, true)}
         {upload("guardian-cnic", a.guardianCnicFile, false)}
       </Part>
 
-      <Part title={a.declarationInfo}>
-        <div className="md:col-span-2">
-          <label className="flex cursor-pointer items-start gap-3">
+      <Part n={5} title={a.declarationInfo}>
+        <div className="md:col-span-full">
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5">
             <input type="checkbox" value="yes" {...bind("declaration", true)} className={tick} />
-            <span><Label text={a.declaration} required /></span>
+            <span className="line-width"><Label text={a.declaration} required /></span>
           </label>
           <ErrorText id={errorId("declaration")} text={message("declaration")} />
         </div>
       </Part>
 
-      <p className="rounded-xl bg-gold-100 p-4 text-sm ring-1 ring-gold-300">{a.bringNote}</p>
+      <p className="rounded-xl bg-gold-100 p-4 text-sm ring-1 ring-gold-300"><span className="line-width block">{a.bringNote}</span></p>
 
       {/* Likhne ke dauran dakhla band ho jaye: jawab rehte hain, bhejna ruk jata hai */}
       <div aria-live="assertive">{closed && !sending && problem !== a.closedNow && <p className="rounded-lg bg-red-50 p-3 font-semibold text-red-700">{a.closedNow}</p>}</div>

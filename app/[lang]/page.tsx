@@ -46,7 +46,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <h1 className="font-display mt-6 text-4xl text-ink sm:text-5xl md:text-6xl rtl:leading-[2.2] md:rtl:leading-[2]">
             <Highlight text={site.tagline} word={hero.highlight} className="text-brand-700" underline />
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted md:text-xl">
+          <p className="line-width mx-auto mt-6 text-lg text-muted md:text-xl">
             {site.name} {site.city}: {hero.text}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -59,9 +59,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
 
           {/* Teen tasveerein, beech wali neeche (staggered) */}
-          <div className="relative mx-auto mt-14 grid max-w-5xl grid-cols-3 items-start gap-3 pb-10 md:mt-16 md:gap-6 md:pb-24">
+          <div className="relative mx-auto mt-14 grid max-w-5xl grid-cols-3 2xl:max-w-none items-start gap-3 pb-10 md:mt-16 md:gap-6 md:pb-24">
             <div className="relative">
-              <Photo src={hero.photos[0].src} alt={hero.photos[0].alt} className="aspect-[4/5] shadow-lg" sizes="(max-width: 768px) 33vw, 320px" />
+              <Photo src={hero.photos[0].src} alt={hero.photos[0].alt} className="aspect-[4/5] shadow-lg 2xl:aspect-square" sizes="(max-width: 1535px) 33vw, 28vw" />
               {/* Hamari team: staff ki chhoti tasveerein */}
               <div className={`${floatCard} start-2 -bottom-14 hidden items-center gap-3 whitespace-nowrap md:flex lg:start-6`}>
                 <div className="flex -space-x-3">
@@ -88,11 +88,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                   <p className="text-xs text-ink sm:text-sm">{hero.careCard.label}</p>
                 </div>
               </div>
-              <Photo src={hero.photos[1].src} alt={hero.photos[1].alt} className="aspect-[4/5] shadow-lg" sizes="(max-width: 768px) 33vw, 320px" />
+              <Photo src={hero.photos[1].src} alt={hero.photos[1].alt} className="aspect-[4/5] shadow-lg 2xl:aspect-square" sizes="(max-width: 1535px) 33vw, 28vw" />
             </div>
 
             <div className="relative">
-              <Photo src={hero.photos[2].src} alt={hero.photos[2].alt} className="aspect-[4/5] shadow-lg" sizes="(max-width: 768px) 33vw, 320px" />
+              <Photo src={hero.photos[2].src} alt={hero.photos[2].alt} className="aspect-[4/5] shadow-lg 2xl:aspect-square" sizes="(max-width: 1535px) 33vw, 28vw" />
               <div className={`${floatCard} inset-x-2 -bottom-20 hidden text-start md:block lg:inset-x-4`}>
                 <span className="absolute end-4 -top-4 grid h-9 w-9 place-items-center rounded-full bg-brand-700 text-white">
                   <HeartIcon />
@@ -127,8 +127,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="container-x grid items-center gap-14 overflow-x-clip py-20 lg:grid-cols-2">
         <div>
           <SectionTitle badge={welcome.badge} title={welcome.title} highlight={welcome.highlight} />
-          <p className="text-lg">{intro[0]}</p>
-          {intro[2] && <p className="mt-4 text-lg font-semibold text-brand-800">{intro[2]}</p>}
+          <p className="line-width text-lg">{intro[0]}</p>
+          {intro[2] && <p className="line-width mt-4 text-lg font-semibold text-brand-800">{intro[2]}</p>}
           <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
             {highlights.map((h, i) => (
               <div key={i} className="border-s-4 border-brand-500 ps-4">
@@ -143,11 +143,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </Button>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-md">
+        <div className="relative mx-auto w-full max-w-md 2xl:max-w-xl">
           <div className="absolute -end-8 -bottom-8 h-64 w-64 rounded-full bg-brand-700" />
           <div className="absolute -start-4 -top-6 h-24 w-24 rounded-full bg-gold-300" />
           <div className="relative aspect-square overflow-hidden rounded-full border-8 border-white shadow-xl">
-            <Image src={welcome.image} alt={welcome.imageAlt} fill sizes="(max-width: 1024px) 90vw, 450px" className="object-cover" />
+            <Image src={welcome.image} alt={welcome.imageAlt} fill sizes="(max-width: 1024px) 90vw, (max-width: 1535px) 450px, 32vw" className="object-cover" />
           </div>
           <div className={`${floatCard} -start-2 bottom-6 flex items-center gap-2`}>
             <Image src={logo} alt="" width={40} height={40} className="rounded-full" />
@@ -183,12 +183,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="container-x py-20">
         <SectionTitle badge={activities.badge} title={activities.title} highlight={activities.highlight} center />
         <div className="grid gap-6 lg:grid-cols-2">
-          <Link href={link(`/activities#${featured.id}`)} className="group relative min-h-[380px] overflow-hidden rounded-2xl bg-brand-100 shadow-sm">
-            <Image src={featured.images[0]} alt={featured.title} fill sizes="(max-width: 1024px) 100vw, 600px" className="object-cover transition duration-500 group-hover:scale-105" />
+          <Link href={link(`/activities#${featured.id}`)} className="group relative min-h-[23.75rem] overflow-hidden rounded-2xl bg-brand-100 shadow-sm">
+            <Image src={featured.images[0]} alt={featured.title} fill sizes="(max-width: 1024px) 100vw, 42vw" className="object-cover transition duration-500 group-hover:scale-105" />
             <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-5 backdrop-blur">
               {featured.badge && <p className="font-latin text-xs font-bold tracking-wider text-brand-700 uppercase">{featured.badge}</p>}
               <h3 className="mt-1 text-xl font-bold">{featured.title}</h3>
-              <p className="mt-1 text-sm text-muted">{featured.text}</p>
+              <p className="line-width mt-1 text-sm text-muted">{featured.text}</p>
             </div>
           </Link>
           <div className="grid gap-4">
@@ -199,7 +199,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 className="group flex gap-4 rounded-2xl border border-brand-200 bg-white p-3 transition hover:border-brand-700 hover:shadow-md"
               >
                 <div className="relative h-24 w-28 shrink-0 overflow-hidden rounded-xl bg-brand-100 sm:w-32">
-                  <Image src={p.images[0]} alt={p.title} fill sizes="128px" className="object-cover transition group-hover:scale-105" />
+                  <Image src={p.images[0]} alt={p.title} fill sizes="160px" className="object-cover transition group-hover:scale-105" />
                 </div>
                 <div className="min-w-0 py-1">
                   {p.badge && <p className="font-latin text-xs font-bold tracking-wider text-brand-700 uppercase">{p.badge}</p>}
@@ -240,11 +240,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </Button>
             </div>
           </div>
-          <div className="grid h-[420px] grid-cols-3 grid-rows-2 gap-3">
-            <Photo src={hostel.images[0]} alt={alt(hostel.images[0])} className="row-span-2" sizes="(max-width: 1024px) 33vw, 200px" />
-            <Photo src={hostel.images[1]} alt={alt(hostel.images[1])} className="col-span-2" sizes="(max-width: 1024px) 66vw, 400px" />
-            <Photo src={hostel.images[2]} alt={alt(hostel.images[2])} sizes="(max-width: 1024px) 33vw, 200px" />
-            <Photo src={hostel.images[3]} alt={alt(hostel.images[3])} sizes="(max-width: 1024px) 33vw, 200px" />
+          {/* Phone par do column: teen column itne patle the ke tasveeron mein log kat jate the */}
+          <div className="grid h-[32rem] grid-cols-2 grid-rows-3 gap-3 sm:h-[26.25rem] sm:grid-cols-3 sm:grid-rows-2 lg:h-[22rem] xl:h-[26.25rem] 2xl:h-[32rem]">
+            <Photo src={hostel.images[0]} alt={alt(hostel.images[0])} className="row-span-2" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 15vw" />
+            <Photo src={hostel.images[1]} alt={alt(hostel.images[1])} className="sm:col-span-2" sizes="(max-width: 1024px) 66vw, 28vw" />
+            <Photo src={hostel.images[2]} alt={alt(hostel.images[2])} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 15vw" />
+            <Photo src={hostel.images[3]} alt={alt(hostel.images[3])} className="max-sm:col-span-2" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 15vw" />
           </div>
         </div>
       </section>
@@ -252,11 +253,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* ===== KAFALAT / SPONSORSHIP ===== */}
       <section className="container-x py-20">
         <SectionTitle badge={sponsorship.badge} title={sponsorship.title} highlight={sponsorship.highlight} text={sponsorship.text} center />
-        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2 2xl:max-w-6xl">
           {sponsorship.cards.map((c) => (
             <Link key={c.href} href={link(c.href)} className="group overflow-hidden rounded-2xl border border-brand-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
               <div className="relative aspect-[16/10] bg-brand-100">
-                <Image src={c.image} alt="" fill sizes="(max-width: 768px) 100vw, 450px" className="object-cover transition duration-500 group-hover:scale-105" />
+                <Image src={c.image} alt="" fill sizes="(max-width: 768px) 100vw, (max-width: 1535px) 450px, 36vw" className="object-cover transition duration-500 group-hover:scale-105" />
               </div>
               {/* Crimson patti sirf donate wale card par, baqi teal */}
               <div className={`flex items-center justify-between px-5 py-4 text-white ${c.href.startsWith("/donate") ? "bg-crimson-600" : "bg-brand-700"}`}>

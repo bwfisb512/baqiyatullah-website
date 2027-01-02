@@ -30,11 +30,11 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       />
 
       {/* Taaruf */}
-      <section className="container-x grid gap-12 py-20 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+      <section className="container-x grid gap-12 py-20 lg:grid-cols-5 2xl:grid-cols-2">
+        <div className="lg:col-span-3 2xl:col-span-1">
           <SectionTitle badge={aboutPage.intro.badge} title={aboutPage.intro.title} />
           {intro.map((p, i) => (
-            <p key={i} className="mb-4 text-lg">
+            <p key={i} className="line-width mb-4 text-lg">
               {p}
             </p>
           ))}
@@ -43,7 +43,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             <Ltr className="font-semibold">{site.registration}</Ltr>
           </div>
         </div>
-        <div className="grid gap-4 lg:col-span-2">
+        <div className="grid content-start gap-4 lg:col-span-2 2xl:col-span-1">
           <div className="flex justify-center rounded-2xl border border-brand-200 bg-white p-6">
             <Image src={logo} alt={labels.logoAlt} width={220} height={220} />
           </div>
@@ -55,8 +55,8 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       {[messages.patron, messages.director].map((m, i) => (
         <section key={i} className={i === 0 ? "bg-white py-20" : "py-20"}>
           <div className="container-x grid items-start gap-10 lg:grid-cols-4">
-            <div className="lg:sticky lg:top-28">
-              <Photo src={m.image} alt={m.name} className="aspect-[3/4] shadow-lg" sizes="(max-width: 1024px) 100vw, 25vw" />
+            <div className="max-lg:mx-auto max-lg:w-full max-lg:max-w-sm lg:sticky lg:top-28">
+              <Photo src={m.image} alt={m.name} className="aspect-[3/4] shadow-lg" sizes="(max-width: 1024px) 384px, 25vw" />
               <div className="mt-4 rounded-xl border-s-4 border-brand-700 bg-white px-4 py-3 shadow-sm">
                 <p className="font-bold text-brand-800">{m.role}</p>
                 <p className="font-semibold">{m.name}</p>
@@ -68,11 +68,14 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               </p>
               <SectionTitle title={m.title} />
               {/* Paragraph ke andar Quran / hadith ki Arabic khud Naskh font mein aa jati hai */}
-              {m.paragraphs.map((p, j) => (
-                <p key={j} className="mb-5 text-justify text-lg">
-                  <ArabicText text={p} />
-                </p>
-              ))}
+              {/* Bari screen par do column, warna line bohat lambi ho jati hai */}
+              <div className="gap-x-12 2xl:columns-2">
+                {m.paragraphs.map((p, j) => (
+                  <p key={j} className="line-width mb-5 text-justify text-lg 2xl:max-w-none">
+                    <ArabicText text={p} />
+                  </p>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -83,7 +86,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <div className="container-x grid gap-12 lg:grid-cols-3">
           <div>
             <SectionTitle badge={aboutPage.objectives.badge} title={aboutPage.objectives.title} highlight={aboutPage.objectives.highlight} />
-            <Photo src={aboutPage.objectives.image} alt={alt(aboutPage.objectives.image)} className="aspect-[4/5]" sizes="(max-width: 1024px) 100vw, 33vw" />
+            <Photo src={aboutPage.objectives.image} alt={alt(aboutPage.objectives.image)} className="aspect-[4/5] max-lg:max-h-[30rem] max-lg:w-full" sizes="(max-width: 1024px) 100vw, 28vw" />
           </div>
           <div className="lg:col-span-2 lg:pt-24">
             <CheckList items={objectives.map((o) => o.text)} />

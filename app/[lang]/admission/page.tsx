@@ -97,7 +97,7 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
             {info.items.map((item, i) => (
               <li key={i} className="flex items-start gap-3">
                 <Icon name="check" className="mt-1.5 h-4 w-4 shrink-0 text-brand-700 rtl:mt-2.5" />
-                <span>{item}</span>
+                <span className="line-width">{item}</span>
               </li>
             ))}
           </ul>
@@ -128,15 +128,15 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
           </ul>
         </div>
         <div className="grid grid-cols-2 content-start gap-3">
-          <Photo src={process.images[0]} alt={alt(process.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={process.images[1]} alt={alt(process.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={process.images[2]} alt={alt(process.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
+          <Photo src={process.images[0]} alt={alt(process.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={process.images[1]} alt={alt(process.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={process.images[2]} alt={alt(process.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 42vw" />
         </div>
       </section>
 
       <WhenOpen>
         <section id="form" className="scroll-mt-24 bg-brand-50 py-20">
-          <div className="container-x max-w-4xl">
+          <div className="container-x form-width">
             <SectionTitle badge={form.badge} title={form.title} highlight={form.highlight} text={form.text} />
             <AdmissionForm text={t.forms} payment={payment} documents={documentsCard} print={print} />
           </div>

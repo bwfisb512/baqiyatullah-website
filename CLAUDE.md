@@ -45,6 +45,14 @@ There is no test suite.
 - **Donate** is `<Button variant="donate">`. The header button is always visible, and `DonateBar` is the phone-only bar under `<main>`. The bar is `sticky`, not `fixed`, so it stops above the footer. It isn't rendered on `/donate` and `/admission`, and hides while the language banner is open, a field has focus, or a form is on screen (any new form on another page must call `useHideDonateBar(ref)`). The heartbeat (`.heart-beat` in `globals.css`) is CSS only and off for reduced motion; the parent link needs the `donate-link` class so it stops on hover and focus.
 - **Dark sections** carry the `on-dark` class, which switches the focus ring to gold.
 
+### Width and large screens
+
+- `.container-x` is the only page container, so the header, banner, sections and footer share the same edges. Its content width is `--page` in `globals.css`: 1176px, 1320px at 1536px screens, 1520px at 1920px, 1800px from 2560px. Forms and FAQs add `form-width` (1000px, then 1200px).
+- From 1536px the root font size grows with the screen (106% at 1920px, 120% at 2560px, at most 125%), so use rem, not px, for text, spacing and heights. It is `screen` only: the printed form must not change.
+- Long text gets `line-width` (about 75 characters, a smaller value for Urdu).
+- `sizes` on images are in `vw` for wide screens; update them when a grid changes.
+- Forms: one column, two from `md`, three from `2xl`. Inputs are at least 16px (iPhone zoom) and 44px high. Errors are brought into view by `lib/show-field.ts`. Every bar fixed at the bottom hides while a form is on screen.
+
 ### Fonts per language
 
 - Fonts come from `next/font/google` in `app/[lang]/layout.tsx`. Inter is preloaded; Noto Nastaliq Urdu and Noto Naskh Arabic use `preload: false`, so English pages don't download them.
