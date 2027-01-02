@@ -4,14 +4,17 @@ import Image from "next/image";
 import { useId, useRef, useState, type ReactNode } from "react";
 import ImagePicker from "@/components/admin/ImagePicker";
 import { offline, useConfirm, useUnsavedWarning } from "@/components/admin/hooks";
+import TickerPreview from "@/components/admin/TickerPreview";
 import { Card, Notice, UrduHelp, buttonStyles } from "@/components/admin/ui";
 import { discardDraft, publishDraft, saveDraft, type SaveResult } from "@/lib/admin/content-actions";
 import type { Loaded } from "@/lib/admin/content-data";
 import { formatDate } from "@/lib/admin/format";
 import { changesBetween, emptyItem, type Both, type Change, type Errors, type Item, type ItemValue, type SectionData, type Value } from "@/lib/content/editable";
+import { fromInput, toInput } from "@/lib/admission-settings";
 import { iconChoices, sectionById, type Field, type ItemField, type ListField } from "@/lib/content/schema";
 import { Icon } from "@/components/ui";
 import { themes } from "@/lib/themes";
+import { sitePages } from "@/lib/ticker";
 
 const small = "rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-sm font-semibold text-brand-900 hover:bg-brand-50 disabled:opacity-40";
 const hasError = (errors: Errors, key: string) => Object.keys(errors).some((e) => e === key || e.startsWith(`${key}.`));
@@ -42,6 +45,7 @@ function FieldInput({ field: f, value, name, errors, onChange }: InputProps) {
                 lang,
                 dir: lang === "ur" ? "rtl" : "ltr",
                 value: v[lang],
+                maxLength: f.max,
                 "aria-invalid": !!error,
                 "aria-describedby": error ? `${id}-${lang}-e` : undefined,
                 onChange: (e: { target: { value: string } }) => onChange({ ...v, [lang]: e.target.value }),
@@ -49,7 +53,8 @@ function FieldInput({ field: f, value, name, errors, onChange }: InputProps) {
               return (
                 <div key={lang} className="field min-w-0">
                   <label htmlFor={props.id} className="!text-sm !text-muted">{lang === "en" ? "English" : "Urdu"}<span className="sr-only">: {f.label}</span></label>
-                  {f.long ? <textarea {...props} rows={Math.min(10, Math.max(3, Math.ceil(v[lang].length / 55)))} /> : <input {...props} />}
+                  {f.long || (f.max && f.max > 100) ? <textarea {...props} rows={Math.min(10, Math.max(3, Math.ceil(v[lang].length / 55)))} /> : <input {...props} />}
+                  {f.max && f.max > 100 && <p className="mt-1 text-xs text-muted">{v[lang].length} / {f.max}</p>}
                   <ErrorText id={`${id}-${lang}-e`} text={error} />
                 </div>
               );
@@ -63,7 +68,34 @@ function FieldInput({ field: f, value, name, errors, onChange }: InputProps) {
         <div className="field max-w-xl">
           <label htmlFor={id}>{f.label}</label>
           <Help text={f.help} />
-          <input id={id} value={value as string} lang={f.format === "arabic" ? "ar" : undefined} dir={f.format === "arabic" ? "rtl" : "ltr"} aria-invalid={!!errors[name]} aria-describedby={`${id}-e`} onChange={(e) => onChange(e.target.value)} />
+          <input id={id} value={value as string} lang={f.format === "arabic" ? "ar" : undefined} dir={f.format === "arabic" ? "rtl" : "ltr"} aria-invalid={!!errors[name]} aria-describedby={`${id}-e`} list={f.format === "link" ? `${id}-pages` : undefined} onChange={(e) => onChange(e.target.value)} />
+          {f.format === "link" && <datalist id={`${id}-pages`}>{sitePages.map((p) => <option key={p} value={p} />)}</datalist>}
+          <ErrorText id={`${id}-e`} text={errors[name]} />
+        </div>
+      );
+    case "choice":
+      return (
+        <div role="radiogroup" aria-label={f.label}>
+          <p className="font-bold">{f.label}</p>
+          <Help text={f.help} />
+          <div className="mt-1 flex flex-wrap gap-2">
+            {f.options.map((o) => (
+              <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-btn border border-brand-200 px-4 py-2 font-semibold has-checked:border-brand-700 has-checked:bg-brand-50">
+                <input type="radio" name={id} className="h-4 w-4 accent-brand-700" checked={value === o.value} onChange={() => onChange(o.value)} /> {o.label}
+              </label>
+            ))}
+          </div>
+        </div>
+      );
+    case "moment":
+      return (
+        <div className="field max-w-xl">
+          <label htmlFor={id}>{f.label}</label>
+          <div className="flex flex-wrap items-center gap-3">
+            <input id={id} type="datetime-local" max="2100-12-31T23:59" className="!w-auto" value={toInput(value as string)} aria-invalid={!!errors[name]} aria-describedby={`${id}-e`} onChange={(e) => onChange(fromInput(e.target.value) ?? "")} />
+            <span className="text-sm text-muted">Pakistan time</span>
+            {value && <button type="button" className="text-sm font-semibold text-brand-800 underline" onClick={() => onChange("")}>Clear</button>}
+          </div>
           <ErrorText id={`${id}-e`} text={errors[name]} />
         </div>
       );
@@ -329,6 +361,7 @@ export default function SectionEditor({ id, initial }: { id: string; initial: Lo
   return (
     <div ref={top} className="grid scroll-mt-4 gap-4 pb-28">
       <Notice state={notice} />
+      {id === "highlights" && <TickerPreview data={data} />}
       {section.groups.map((g, i) => {
         const bad = g.fields.some((f) => hasError(errors, f.path));
         return (

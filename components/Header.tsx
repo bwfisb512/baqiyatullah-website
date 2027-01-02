@@ -42,15 +42,15 @@ export default function Header({
           <Image src={logo} alt={labels.logoAlt} width={52} height={52} loading="eager" className="h-10 w-10 shrink-0 rounded-full lg:h-12 lg:w-12" />
           {isUrdu ? (
             <span className="min-w-0 leading-tight">
-              {/* leading-[2.3]: Nastaliq ke upar neeche ke hisse kat na jayen */}
-              <span className="block truncate text-[13px] leading-[2.3] min-[400px]:text-[15px] font-bold text-brand-900 sm:text-lg">{name}</span>
+              {/* Naam kabhi kat-ta nahi: jagah kam ho (chhota phone, 1024px) to do lines mein. Nastaliq ke liye khuli lines. */}
+              <span className="block text-[0.8125rem] leading-[1.9] font-bold text-brand-900 min-[400px]:text-[0.9375rem] sm:text-lg sm:leading-[2.3] lg:text-sm lg:leading-[1.9] xl:text-lg xl:leading-[2.3]">{name}</span>
               <span className="font-latin hidden truncate text-xs text-muted sm:block lg:hidden xl:block">{subtitle}</span>
             </span>
           ) : (
             // Angrezi naam lamba hai: zaroorat ho to do lines mein. Bari screen (lg) par menu ke liye
             // jagah chahiye, is liye sirf logo; xl par naam wapas aata hai.
             <span className="min-w-0 leading-tight lg:hidden xl:block">
-              <span className="block text-[13px] font-bold text-brand-900 sm:text-lg xl:text-base">{name}</span>
+              <span className="block text-[0.8125rem] font-bold text-brand-900 sm:text-lg xl:text-base">{name}</span>
               <span className="font-latin hidden text-xs text-muted md:block lg:hidden">{subtitle}</span>
             </span>
           )}
@@ -62,7 +62,7 @@ export default function Header({
               key={item.href}
               href={link(item.href)}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={`relative rounded-md px-2.5 py-1.5 text-[15px] font-semibold whitespace-nowrap transition hover:text-brand-700 ${
+              className={`relative rounded-md px-2.5 py-1.5 text-[0.9375rem] font-semibold whitespace-nowrap transition hover:text-brand-700 ${
                 isActive(item.href)
                   ? "text-brand-700 after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-brand-700"
                   : "text-brand-900"

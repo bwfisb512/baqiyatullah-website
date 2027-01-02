@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { offline, useRecords } from "@/components/admin/hooks";
 import { Card, Notice, UrduHelp, buttonStyles } from "@/components/admin/ui";
-import { applyClasses, testCentres } from "@/lib/admission";
 import { formatDate, pageSize, statusLabel, statuses } from "@/lib/admin/format";
 import {
   exportCsv, searchAdmissions, searchDonations, searchMessages, setDonationVerified, setMessageState,
@@ -96,7 +95,7 @@ function ExportButton({ kind, filters }: { kind: "admissions" | "donations"; fil
   );
 }
 
-export function AdmissionsList() {
+export function AdmissionsList({ classes, centres }: { classes: string[]; centres: string[] }) {
   const id = useId();
   const list = useRecords<Filters, AdmissionRow>(searchAdmissions, {});
   const { filters, change } = list;
@@ -115,14 +114,14 @@ export function AdmissionsList() {
           <label htmlFor={`${id}class`}>Class applying for</label>
           <select id={`${id}class`} value={filters.applyClass ?? ""} onChange={(e) => change({ applyClass: e.target.value })}>
             <option value="">All</option>
-            {applyClasses.map((c) => <option key={c} value={c}>{c}</option>)}
+            {classes.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <div className="field">
           <label htmlFor={`${id}centre`}>Test centre</label>
           <select id={`${id}centre`} value={filters.centre ?? ""} onChange={(e) => change({ centre: e.target.value })}>
             <option value="">All</option>
-            {testCentres.map((c) => <option key={c} value={c}>{c}</option>)}
+            {centres.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
         <Dates filters={filters} change={change} />

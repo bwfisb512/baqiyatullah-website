@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LanguageBanner from "@/components/LanguageBanner";
 import PreviewBanner from "@/components/PreviewBanner";
+import Ticker from "@/components/Ticker";
 import { loadAppearance, loadContent } from "@/lib/content";
 import { fontClasses } from "@/lib/fonts";
 import { dirOf, isLang, languages } from "@/lib/i18n";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <main id="main" className="flex-1">
           {children}
         </main>
+        <Ticker data={t.ticker} lang={lang} />
         <DonateBar lang={lang} text={t.donateCta.title} button={t.labels.donate} />
         <Footer lang={lang} t={t} logo={logo} />
         {/* Pehli dafa aane wale se poochna: "Urdu mein dekhna chahenge?" (sirf angrezi safhon par) */}

@@ -2,7 +2,9 @@
 // Yahan: asal text se ye shakal banana, aur aane wale data ko saaf + check karna.
 // Browser aur server dono mein chalta hai (server par check hamesha dobara hota hai).
 import { fieldsOf, iconChoices, type Field, type Format, type ItemField, type ListField, type Section } from "./schema";
+import { momentText } from "@/lib/admission-settings";
 import { themeIds } from "@/lib/themes";
+import { linkOk } from "@/lib/ticker";
 
 export type Both = { en: string; ur: string };
 export type ItemValue = string | Both | string[];
@@ -54,14 +56,20 @@ export function emptyItem(f: ListField): Item {
 }
 
 // ---------- check ----------
-const formats: Record<Format, [RegExp, string]> = {
+const formats: Record<Format, [{ test: (v: string) => boolean }, string]> = {
   plain: [/^.{1,200}$/u, "Please keep this under 200 letters."],
   phone: [/^\+?[0-9][0-9 -]{6,18}$/, "Use digits and spaces only, for example 0300 1234567."],
   whatsapp: [/^[1-9]\d{9,14}$/, "Use digits only, starting with the country code, for example 923001234567."],
   email: [/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/, "This email does not look right."],
   url: [/^https:\/\/[^\s<>"'\\@]+$/, "The link must start with https://"],
+  // Sirf Google Maps: maps.app.goo.gl, goo.gl/maps, google.com(.pk)/maps, maps.google.com. ".." mana hai (google ke doosre safhon par na jaye)
+  mapUrl: [
+    /^(?!.*(?:\.|%2e){2})https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(?:www\.)?google\.(?:com|[a-z]{2}|com?\.[a-z]{2})\/maps[/?]|maps\.google\.(?:com|[a-z]{2}|com?\.[a-z]{2})\/)[^\s<>"'\\]+$/i,
+    "Use a Google Maps link, for example https://maps.app.goo.gl/...",
+  ],
   digits: [/^\d[\d-]{2,23}$/, "Use digits only."],
   iban: [/^PK\d{2}[A-Z]{4}\d{16}$/, "A Pakistani IBAN has 24 characters, for example PK00ABCD0000000000000000."],
+  link: [{ test: linkOk }, "Use a page of this website, for example /donate, or a link that starts with https://"],
   arabic: [/^.{1,1000}$/u, "Please keep this under 1000 letters."],
 };
 
@@ -93,7 +101,7 @@ function cleanField(f: Field | ItemField, raw: unknown, key: string, errors: Err
     case "text": {
       const src = isObject(raw) ? raw : {};
       const out: Both = { en: tidy(src.en, !!f.long), ur: tidy(src.ur, !!f.long) };
-      const max = f.long ? 5000 : 300;
+      const max = f.max ?? (f.long ? 5000 : 300);
       for (const l of ["en", "ur"] as const) {
         if (!out[l] && !f.optional && !f.auto) errors[`${key}.${l}`] = "Please fill this in.";
         if (out[l].length > max) errors[`${key}.${l}`] = `Too long: the limit is ${max} letters.`;
@@ -103,6 +111,7 @@ function cleanField(f: Field | ItemField, raw: unknown, key: string, errors: Err
     case "shared": {
       let v = tidy(raw, false);
       if (f.format === "iban") v = v.replace(/\s/g, "").toUpperCase();
+      if (f.format === "link") v = v.replace(/^\/(en|ur)(?=\/|#|$)/, "").replace(/^(?=#|$)/, v.startsWith("/") ? "/" : ""); // "/en/donate" ko "/donate"
       if (!v) {
         if (!f.optional) errors[key] = "Please fill this in.";
       } else if (!formats[f.format][0].test(v)) errors[key] = formats[f.format][1];
@@ -123,6 +132,14 @@ function cleanField(f: Field | ItemField, raw: unknown, key: string, errors: Err
     }
     case "icon":
       return iconChoices.some((i) => i.name === raw) ? (raw as string) : iconChoices[0].name;
+    case "choice":
+      return f.options.some((o) => o.value === raw) ? (raw as string) : typeof defaults === "string" ? defaults : f.options[0].value;
+    case "moment": {
+      const v = typeof raw === "string" ? raw : "";
+      const ok = !v || (/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d{1,3})?)?Z$/.test(v) && !Number.isNaN(Date.parse(v)));
+      if (!ok) errors[key] = "This date does not look right.";
+      return ok ? v : "";
+    }
     case "theme":
       return themeIds.some((t) => t === raw) ? (raw as string) : themeIds[0];
     case "list": {
@@ -138,6 +155,11 @@ function cleanField(f: Field | ItemField, raw: unknown, key: string, errors: Err
         const n = items.length;
         const values: Item["values"] = {};
         for (const x of f.fields) values[x.path] = cleanField(x, r.values[x.path], `${key}.${n}.${x.path}`, errors, undefined) as ItemValue;
+        for (const x of f.fields) {
+          if (x.kind !== "moment" || !x.after) continue;
+          const [from, to] = [values[x.after] as string, values[x.path] as string];
+          if (from && to && Date.parse(to) <= Date.parse(from)) errors[`${key}.${n}.${x.path}`] = "This must be later than the start date.";
+        }
         items.push({ _id: id, ...(r._hidden === true ? { _hidden: true } : {}), values });
       }
       // Code mein nayi qisam aayi ho to aakhir mein khud shamil ho jaye
@@ -184,12 +206,14 @@ export function changesBetween(section: Section, before: SectionData, after: Sec
   const out: Change[] = [];
   const add = (label: string, f: Field | ItemField, a: Value | undefined, b: Value | undefined) => {
     if (same(a, b)) return;
+    const plain = (v: Value | undefined) =>
+      f.kind === "choice" ? (f.options.find((o) => o.value === v)?.label ?? show(v)) : f.kind === "moment" && v ? `${momentText(v as string, "en")} (Pakistan time)` : show(v);
     if (f.kind === "text") {
       const [x, y] = [a as Both | undefined, b as Both | undefined];
       if (x?.en !== y?.en) out.push({ label: `${label} (English)`, before: x?.en || "(empty)", after: y?.en || "(empty)" });
       if (x?.ur !== y?.ur) out.push({ label: `${label} (Urdu)`, before: x?.ur || "(empty)", after: y?.ur || "(empty)" });
     } else if (f.kind === "images") out.push({ label, before: `${show(a)} photos`, after: `${show(b)} photos${(a as string[] | undefined)?.length === (b as string[] | undefined)?.length ? " (changed)" : ""}` });
-    else out.push({ label, before: show(a), after: show(b) });
+    else out.push({ label, before: plain(a), after: plain(b) });
   };
   for (const g of section.groups) {
     for (const f of g.fields) {

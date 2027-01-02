@@ -80,6 +80,31 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    --page: 1176px; /* mawad ki chorai (.container-x), kinaron ki khali jagah ke baghair */
+  }
+
+  /* ---------- Bari screen: chorai aur size ----------
+     1536px: 1320px, 1920px: 1520px, 2560px aur upar: 1800px. Beech mein aahista barhta hai.
+     html ka font-size barhne se rem wali har cheez (likhai, khali jagah, button, icon) sath barhti hai:
+     1920px par 106%, 2560px par 120%, 3840px par 125% (had). Is liye nayi cheezon mein px nahi, rem.
+     Sirf screen: chhapne wale form par asar nahi. */
+  @media screen and (min-width: 1536px) {
+    html {
+      --page: calc(1320px + (100vw - 1536px) * 0.5208);
+      font-size: calc(100% + (100vw - 1536px) * 0.0026);
+    }
+  }
+  @media screen and (min-width: 1920px) {
+    html {
+      --page: calc(1520px + (100vw - 1920px) * 0.4375);
+      font-size: calc(106.25% + (100vw - 1920px) * 0.00344);
+    }
+  }
+  @media screen and (min-width: 2560px) {
+    html {
+      --page: 1800px;
+      font-size: calc(120% + (min(100vw, 3840px) - 2560px) * 0.000625);
+    }
   }
 
   /* Urdu safhe: sari likhai Noto Nastaliq Urdu mein.
@@ -166,15 +191,32 @@
   }
 
   .container-x {
+    --side: 1.25rem;
     width: 100%;
-    max-width: 1240px;
+    max-width: calc(var(--page) + 2 * var(--side));
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: var(--side);
   }
   @media (min-width: 768px) {
     .container-x {
-      padding-inline: 2rem;
+      --side: 2rem;
     }
+  }
+  /* Form wale hisse: poori chorai nahi. Laptop par 1000px, bari screen par 1200px. */
+  .container-x.form-width {
+    --page: 1000px;
+  }
+  @media (min-width: 1536px) {
+    .container-x.form-width {
+      --page: 1200px;
+    }
+  }
+  /* Lambi likhai ki line: taqreeban 75 huroof */
+  .line-width {
+    max-width: 36em;
+  }
+  html[lang="ur"] .line-width {
+    max-width: 27em;
   }
 
   /* Forms */
@@ -193,7 +235,10 @@
     border-radius: 10px;
     padding: 0.6rem 0.85rem;
     font: inherit;
+    font-size: max(1rem, 16px); /* 16px se kam ho to iPhone khana chhoote hi zoom kar deta hai */
     line-height: 1.6;
+    min-height: 2.75rem; /* 44px: ungli ke liye */
+    scroll-margin-block: 10rem 2rem; /* Tab se aane par khana header ke neeche na chhupe */
   }
   /* Urdu forms ke khane (input): Nastaliq bohat lamba hai, is liye yahan Naskh */
   html[lang="ur"] .field :is(input, select, textarea) {
@@ -274,9 +319,9 @@
       visibility 0.2s;
   }
   /* Zaban wali patti khuli ho, form screen par ho, ya kisi khane mein likha ja raha ho (keyboard) */
-  .donate-bar[data-hidden="true"],
-  html[data-form-in-view] .donate-bar,
-  body:has(:is(input, select, textarea):focus) .donate-bar {
+  :is(.donate-bar, .ticker-bar)[data-hidden="true"],
+  html[data-form-in-view] :is(.donate-bar, .ticker-bar, .lang-banner),
+  body:has(:is(input, select, textarea):focus) :is(.donate-bar, .ticker-bar, .lang-banner) {
     opacity: 0;
     visibility: hidden;
     transition: none; /* chhupna foran: tez scroll par bhi patti form ke upar na aaye */
@@ -288,10 +333,342 @@
     }
   }
 
+  /* ---------- Chhapne wala dakhla form (components/AdmissionPrint.tsx) ----------
+     <html data-print-form> = form tayyar hai: print mein sirf yehi chhapta hai (header, footer, donate patti nahi).
+     Screen par display:none nahi, warna browser Urdu font pehle se download nahi karta. */
+  .print-sheet {
+    position: fixed;
+    top: 0;
+    inset-inline-start: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    background: #fff;
+    color: #000;
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  html:not([data-print-form]) .print-sheet {
+    display: none;
+  }
+  .print-sheet[lang="ur"] {
+    font-family: var(--font-nastaliq), var(--font-inter), serif;
+    font-size: 9.5pt;
+    line-height: 1.9;
+  }
+  /* Log jo likhte hain (naam, pata) wo form ke khanon wale font mein: Inter / Naskh */
+  .print-sheet :is(.ps-value, .ps-fill, .ps-top bdi) {
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+  }
+  .ps-header {
+    display: grid;
+    grid-template-columns: 27mm 1fr 30mm;
+    gap: 4mm;
+    align-items: start;
+    text-align: center;
+  }
+  .ps-logo {
+    width: 27mm;
+    height: 27mm;
+    object-fit: contain;
+  }
+  .ps-org {
+    font-size: 15pt;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .print-sheet[lang="ur"] .ps-org {
+    line-height: 1.9;
+  }
+  .ps-name h1 {
+    display: inline-block;
+    margin: 1mm 0;
+    border: 1.5px solid #000;
+    border-radius: 2mm;
+    padding: 0.5mm 5mm;
+    font-weight: 800;
+  }
+  .ps-small {
+    font-size: 8.5pt;
+  }
+  .ps-photo {
+    display: grid;
+    place-items: center;
+    width: 30mm;
+    height: 38mm;
+    border: 1.5px solid #000;
+    overflow: hidden;
+  }
+  .ps-photo img {
+    width: 100%;
+    height: 38mm;
+    object-fit: contain;
+  }
+  .ps-part,
+  .ps-copy {
+    margin-top: 2.5mm;
+  }
+  .print-sheet h2 {
+    font-size: 1.1em;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    break-after: avoid;
+  }
+  .ps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7mm;
+  }
+  .ps-wide {
+    grid-column: 1 / -1;
+  }
+  .ps-row {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    min-width: 0;
+    padding-top: 1mm;
+    break-inside: avoid;
+  }
+  .ps-label {
+    flex-shrink: 0;
+    max-width: 60%;
+  }
+  /* Lamba naam ya pata kat-ta nahi: agli line par jata hai */
+  .ps-value {
+    flex: 1;
+    min-width: 0;
+    min-height: 1.45em;
+    border-bottom: 1px solid #000;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ps-ticks {
+    display: flex;
+    gap: 7mm;
+  }
+  .ps-tick {
+    white-space: nowrap;
+  }
+  .ps-box {
+    display: inline-grid;
+    place-items: center;
+    width: 4mm;
+    height: 4mm;
+    border: 1.2px solid #000;
+    font: 700 9pt/1 sans-serif;
+    vertical-align: middle;
+  }
+  .ps-note {
+    margin-top: 3mm;
+    border: 1.5px solid #000;
+    padding: 1.5mm 3mm;
+    font-weight: 700;
+    text-align: center;
+    break-inside: avoid;
+  }
+  .ps-page {
+    break-before: page;
+  }
+  .ps-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 5mm;
+    border-bottom: 1px solid #999;
+    font-size: 9pt;
+  }
+  .ps-top bdi {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ps-top span {
+    flex-shrink: 0;
+  }
+  .ps-affidavit {
+    margin-top: 8mm;
+    font-family: var(--font-inter), var(--font-naskh), sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.6;
+  }
+  .ps-affidavit p,
+  .ps-affidavit ol {
+    margin-top: 4mm;
+  }
+  .ps-affidavit ol {
+    list-style: decimal;
+    padding-inline-start: 8mm;
+  }
+  .ps-fill {
+    border-bottom: 1px solid #000;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ps-sign {
+    margin-top: 6mm;
+    break-inside: avoid; /* dastkhat ki lakeerein alag panne par akeli na rahen */
+    max-width: 130mm;
+  }
+  .ps-sign .ps-row {
+    padding-top: 4.5mm;
+  }
+  .ps-office {
+    margin-top: 6mm;
+  }
+  .ps-office > .ps-row {
+    max-width: 140mm;
+    padding-top: 3.5mm;
+  }
+  .ps-stamp {
+    margin-top: 5mm;
+    min-height: 12mm;
+    font-weight: 700;
+  }
+  .ps-documents {
+    margin-top: 2mm;
+    list-style: decimal;
+    padding-inline-start: 8mm;
+  }
+  .ps-documents li {
+    padding-top: 1mm;
+  }
+  .ps-documents li > span:first-child {
+    display: inline-block;
+    width: 110mm;
+  }
+  .ps-copy {
+    margin-top: 8mm;
+    border-top: 2px dashed #000;
+    padding-top: 4mm;
+    break-inside: avoid;
+  }
+  .ps-center {
+    text-align: center;
+  }
+
+  /* ---------- Highlights patti (components/Ticker.tsx) ----------
+     sticky: footer se pehle ruk jati hai. Phone par Donate patti ke theek upar. Andar kuch na ho to
+     .ticker-bar ki unchai 0 hai. Chhupne ke usool Donate patti ke sath upar likhe hain. */
+  .ticker-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+  .ticker-bar:has(.ticker) {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-brand-900);
+  }
+  html:has(.ticker-bar .ticker) {
+    scroll-padding-bottom: 4rem; /* Tab se focus wali cheez patti ke peeche na chhupe */
+  }
+  @media (max-width: 767px) {
+    html:has(.donate-bar) .ticker-bar {
+      bottom: calc(3.75rem + 1px + env(safe-area-inset-bottom));
+      padding-bottom: 0;
+    }
+    html:has(.donate-bar):has(.ticker-bar .ticker) {
+      scroll-padding-bottom: 8rem;
+    }
+  }
+  .ticker {
+    display: flex;
+    contain: inline-size; /* likhai kabhi patti (ya safhe) ko chaura na kare: warna naqlein barhti hi jati hain */
+    align-items: stretch;
+    min-height: 2.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .ticker[lang="ur"] {
+    min-height: 3.25rem;
+    font-family: var(--font-nastaliq), var(--font-inter), serif;
+    line-height: 2.2;
+  }
+  .ticker-label {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding-inline: 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  /* clip (hidden nahi): focus par browser khud andar scroll kar ke patti ko tircha na kare */
+  .ticker-window {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    overflow: clip;
+    touch-action: pan-y;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+  }
+  .ticker-moving {
+    animation: ticker-move linear infinite;
+    will-change: transform;
+  }
+  .ticker-list {
+    display: flex;
+    flex-shrink: 0;
+  }
+  .ticker-item {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    white-space: nowrap;
+    padding-inline-start: 1.25rem;
+  }
+  /* Do captions ke beech sunehra nuqta */
+  .ticker-item::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-inline-start: 1.25rem;
+    border-radius: 9999px;
+    background: var(--color-gold-300);
+  }
+  .ticker-still {
+    display: grid;
+    flex: 1;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+  }
+  .ticker-still > li {
+    grid-area: 1 / 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ticker-button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+  }
+  .ticker-button:hover {
+    color: var(--color-gold-300);
+  }
+  .ticker :focus-visible {
+    outline-offset: -3px;
+  }
+
   /* Gehre hisson par halke nuqte (dots) wala pattern */
   .pattern {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
     background-size: 18px 18px;
+  }
+}
+
+/* --ticker-shift: ek fehrist ki chorai. Angrezi manfi (daen se baen), Urdu musbat (baen se daen). */
+@keyframes ticker-move {
+  to {
+    transform: translateX(var(--ticker-shift));
   }
 }
 
@@ -340,5 +717,29 @@
   96.9% {
     opacity: calc(0.45 * var(--beat));
     transform: scale(1.1);
+  }
+}
+
+/* Chhapna (print). Layer se bahar, taa ke Tailwind ki classes ke upar rahe. */
+@media print {
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+  html[data-print-form] body {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+  html[data-print-form] body > :not(.print-sheet) {
+    display: none !important;
+  }
+  html[data-print-form] .print-sheet {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    visibility: visible;
   }
 }

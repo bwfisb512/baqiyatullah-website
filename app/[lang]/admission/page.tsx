@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import AdmissionForm from "@/components/AdmissionForm";
 import CopyButton from "@/components/CopyButton";
-import { paperFormUrl } from "@/lib/admission";
+import { AdmissionLive, LiveStatus, WhenOpen } from "@/components/AdmissionLive";
 import { CheckList, Icon, PageHero, Photo, SectionTitle } from "@/components/ui";
-import { loadAlt, loadContent } from "@/lib/content";
+import { getAdmissionState } from "@/lib/admission-state";
+import { loadAlt, loadAppearance, loadContent } from "@/lib/content";
 import { pageMeta } from "@/lib/content/seo";
 import { localize } from "@/lib/i18n";
 
@@ -16,7 +17,20 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
   const { lang, t } = await loadContent(params);
   const alt = await loadAlt(lang);
   const { admission, admissionPage } = t;
-  const { hero, process, form, info, paper } = admissionPage;
+  const { hero, process, form, info } = admissionPage;
+  const settings = await getAdmissionState();
+  const { logo } = await loadAppearance(lang);
+  const { receipt, deathCertificate, photo, guardianCnicFile } = t.forms.admission;
+  const { phones, whatsapp, email, address } = t.site;
+  const contact = { phones, whatsapp, email, address };
+  const print = {
+    lang,
+    logo,
+    name: t.site.name,
+    text: t.forms.admissionPrint,
+    documents: admission.requiredDocuments,
+    kinds: { receipt, "death-certificate": deathCertificate, photo, "guardian-cnic": guardianCnicFile },
+  };
 
   // Bank aur Easypaisa ke numbers wahi jo donate page par hain (admin > Payment details)
   const { bankFields } = t.donatePage.channels;
@@ -54,19 +68,6 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
       ))}
     </div>
   );
-  const paperCard = (
-    <div className="rounded-2xl border border-brand-200 bg-white p-6 md:p-7">
-      <h2 className="text-xl font-bold text-brand-900 rtl:pb-1">{paper.title}</h2>
-      <p className="mt-2">{paper.text}</p>
-      <a
-        href={paperFormUrl}
-        download
-        className="mt-4 inline-flex items-center justify-center gap-2 rounded-btn bg-brand-700 px-6 py-3 text-center font-bold text-white transition hover:bg-brand-800"
-      >
-        <Icon name="book" className="h-5 w-5 shrink-0" /> {paper.button}
-      </a>
-    </div>
-  );
   const documentsCard = (
     <div className="rounded-2xl border border-brand-200 bg-white p-6 md:p-7">
       <h3 className="mb-4 text-xl font-bold text-brand-900 rtl:pb-1">{process.documentsTitle}</h3>
@@ -75,7 +76,7 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
   );
 
   return (
-    <>
+    <AdmissionLive initial={settings}>
       <PageHero
         title={hero.title}
         highlight={hero.highlight}
@@ -87,20 +88,20 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
         homeHref={localize(lang, "/")}
       />
 
-      {/* Ahem maloomat aur kaghazi form: safhe ke shuru mein */}
-      <section className="container-x grid items-start gap-6 pt-14 lg:grid-cols-[1.4fr_1fr]">
+      {/* Dakhla khula / band, aur ahem maloomat: safhe ke shuru mein */}
+      <section className="container-x grid items-start gap-6 pt-14 lg:grid-cols-2">
+        <LiveStatus lang={lang} text={admissionPage.status} contact={contact} />
         <div className="rounded-2xl border border-gold-300 bg-gold-100 p-6 md:p-7">
           <h2 className="text-2xl font-bold text-brand-900 rtl:pb-1">{info.title}</h2>
           <ul className="mt-4 grid gap-3">
             {info.items.map((item, i) => (
               <li key={i} className="flex items-start gap-3">
                 <Icon name="check" className="mt-1.5 h-4 w-4 shrink-0 text-brand-700 rtl:mt-2.5" />
-                <span>{item}</span>
+                <span className="line-width">{item}</span>
               </li>
             ))}
           </ul>
         </div>
-        {paperCard}
       </section>
 
       <section className="container-x grid gap-12 py-20 lg:grid-cols-2">
@@ -127,18 +128,20 @@ export default async function AdmissionPage({ params }: PageProps<"/[lang]/admis
           </ul>
         </div>
         <div className="grid grid-cols-2 content-start gap-3">
-          <Photo src={process.images[0]} alt={alt(process.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={process.images[1]} alt={alt(process.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 300px" />
-          <Photo src={process.images[2]} alt={alt(process.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 600px" />
+          <Photo src={process.images[0]} alt={alt(process.images[0])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={process.images[1]} alt={alt(process.images[1])} className="aspect-[3/4]" sizes="(max-width: 1024px) 50vw, 21vw" />
+          <Photo src={process.images[2]} alt={alt(process.images[2])} className="col-span-2 aspect-[16/9]" sizes="(max-width: 1024px) 100vw, 42vw" />
         </div>
       </section>
 
-      <section id="form" className="scroll-mt-24 bg-brand-50 py-20">
-        <div className="container-x max-w-4xl">
-          <SectionTitle badge={form.badge} title={form.title} highlight={form.highlight} text={form.text} />
-          <AdmissionForm text={t.forms} payment={payment} paper={paperCard} documents={documentsCard} />
-        </div>
-      </section>
-    </>
+      <WhenOpen>
+        <section id="form" className="scroll-mt-24 bg-brand-50 py-20">
+          <div className="container-x form-width">
+            <SectionTitle badge={form.badge} title={form.title} highlight={form.highlight} text={form.text} />
+            <AdmissionForm text={t.forms} payment={payment} documents={documentsCard} print={print} />
+          </div>
+        </section>
+      </WhenOpen>
+    </AdmissionLive>
   );
 }

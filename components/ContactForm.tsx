@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useHideDonateBar } from "@/components/DonateBar";
 import type { Content } from "@/lib/content";
+import { showFirstInvalid } from "@/lib/show-field";
 import { saveForm } from "@/lib/supabase";
 
 // Rabta / shikayat / tajweez form. Data Supabase ki "messages" table mein jata hai.
@@ -41,7 +42,7 @@ export default function ContactForm({ text }: { text: Content["forms"] }) {
   }
 
   return (
-    <form ref={form} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2 rounded-2xl bg-white p-6 md:p-8 shadow-sm ring-1 ring-brand-200">
+    <form ref={form} onSubmit={onSubmit} onInvalidCapture={showFirstInvalid} className="grid gap-5 md:grid-cols-2 rounded-2xl bg-white p-5 md:p-8 shadow-sm ring-1 ring-brand-200">
       <div className="field"><label>{c.name}</label><input name="name" required /></div>
       <div className="field"><label>{c.phone}</label><input name="phone" inputMode="tel" className="latin" /></div>
       <div className="field"><label>{c.email}</label><input name="email" type="email" className="latin" /></div>
@@ -52,9 +53,9 @@ export default function ContactForm({ text }: { text: Content["forms"] }) {
           {c.kinds.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
         </select>
       </div>
-      <div className="field sm:col-span-2"><label>{c.message}</label><textarea name="message" rows={5} required /></div>
-      {state === "error" && <p className="sm:col-span-2 rounded-lg bg-red-50 p-3 text-red-700">{c.error}</p>}
-      <button disabled={state === "sending"} className="sm:col-span-2 justify-self-start rounded-btn bg-brand-700 px-8 py-3 font-bold text-white shadow-[0_8px_20px_-10px_rgba(11,79,92,0.55)] transition hover:bg-brand-800 disabled:opacity-60">
+      <div className="field md:col-span-full"><label>{c.message}</label><textarea name="message" rows={5} required /></div>
+      {state === "error" && <p className="md:col-span-full rounded-lg bg-red-50 p-3 text-red-700">{c.error}</p>}
+      <button disabled={state === "sending"} className="md:col-span-full justify-self-start rounded-btn bg-brand-700 px-8 py-3 font-bold text-white shadow-[0_8px_20px_-10px_rgba(11,79,92,0.55)] transition hover:bg-brand-800 disabled:opacity-60">
         {state === "sending" ? text.sending : c.submit}
       </button>
     </form>

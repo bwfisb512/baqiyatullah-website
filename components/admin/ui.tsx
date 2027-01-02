@@ -10,7 +10,7 @@ export const buttonStyles = {
 
 export function UrduHelp({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <p lang="ur" dir="rtl" className={`font-urdu text-sm leading-[2.2] text-muted ${className}`}>
+    <p lang="ur" dir="rtl" className={`line-width font-urdu text-sm leading-[2.2] text-muted ${className}`}>
       {children}
     </p>
   );

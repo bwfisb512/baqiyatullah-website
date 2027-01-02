@@ -10,18 +10,22 @@
 //  Is file mein lambi likhai import na karein: ye browser mein bhi jati hai.
 // =====================================================================
 import type { IconName } from "@/components/ui";
+import { tickerLimits } from "@/lib/ticker";
 
-export type Format = "plain" | "phone" | "whatsapp" | "email" | "url" | "digits" | "iban" | "arabic";
+export type Format = "plain" | "phone" | "whatsapp" | "email" | "url" | "mapUrl" | "digits" | "iban" | "arabic" | "link";
 
 type Base = { path: string; label: string; help?: string };
 // text = dono zabanon mein alag. shared = dono mein ek jaisa.
-export type TextField = Base & { kind: "text"; long?: boolean; optional?: boolean; auto?: boolean; within?: string };
+export type TextField = Base & { kind: "text"; long?: boolean; optional?: boolean; auto?: boolean; within?: string; max?: number };
 export type SharedField = Base & { kind: "shared"; format: Format; optional?: boolean };
 export type ImageField = Base & { kind: "image" };
 export type ImagesField = Base & { kind: "images"; min: number; max: number };
 export type IconField = Base & { kind: "icon" };
 export type ThemeField = Base & { kind: "theme" };
-export type ItemField = TextField | SharedField | ImageField | ImagesField | IconField;
+// choice = chand pakki cheezon mein se ek (on / off bhi). moment = tareekh aur waqt (Pakistan), khali ho sakta hai.
+export type ChoiceField = Base & { kind: "choice"; options: { value: string; label: string }[] };
+export type MomentField = Base & { kind: "moment"; after?: string }; // after = is khane wali tareekh ke baad honi chahiye
+export type ItemField = MomentField | TextField | SharedField | ImageField | ImagesField | IconField;
 export type ListField = Base & {
   kind: "list";
   item: string; // ek cheez ka naam: "Add question"
@@ -31,7 +35,7 @@ export type ListField = Base & {
   idKey?: "id" | "value"; // content mein is naam se pakki pehchan jati hai
   locked?: boolean; // add / delete band (database ki value se juri hui)
 };
-export type Field = TextField | SharedField | ImageField | ImagesField | ThemeField | ListField;
+export type Field = ChoiceField | TextField | SharedField | ImageField | ImagesField | ThemeField | ListField;
 export type Group = { title: string; help?: string; fields: Field[] };
 export type Section = {
   id: string;
@@ -67,6 +71,7 @@ const long = (path: string, label: string, opt: Opt = {}) => text(path, label, {
 const shared = (path: string, label: string, format: Format, opt: { optional?: boolean; help?: string } = {}): SharedField => ({ kind: "shared", path, label, format, ...opt });
 const image = (path: string, label: string): ImageField => ({ kind: "image", path, label });
 const images = (path: string, label: string, min: number, max = min): ImagesField => ({ kind: "images", path, label, min, max });
+const choice = (path: string, label: string, options: [string, string][], help?: string): ChoiceField => ({ kind: "choice", path, label, help, options: options.map(([value, l]) => ({ value, label: l })) });
 const icon: IconField = { kind: "icon", path: "icon", label: "Icon" };
 const list = (path: string, label: string, item: string, fields: ItemField[], opt: Partial<ListField> = {}): ListField => ({ kind: "list", path, label, item, fields, min: 1, max: 30, ...opt });
 const badge = (path: string) => text(path, "Small label above the heading", { optional: true, help: "Leave empty to hide it." });
@@ -378,9 +383,24 @@ export const sections: Section[] = [
         fields: [text("admissionPage.info.title", "Heading"), list("admissionPage.info.items", "Points", "point", [text("", "Point", { long: true })], { max: 12 })],
       },
       {
-        title: "Paper form (PDF)",
-        help: "This text is also shown after the form is sent. The PDF file itself can only be changed by your developer.",
-        fields: [text("admissionPage.paper.title", "Heading"), long("admissionPage.paper.text", "Text"), text("admissionPage.paper.button", "Download button")],
+        title: "Open / closed box",
+        help: "The notices, dates, fee, classes and test centres are in Admission settings (owner).",
+        fields: [
+          text("admissionPage.status.openTitle", "Heading when open"),
+          text("admissionPage.status.closedTitle", "Heading when closed"),
+          long("admissionPage.status.openDefault", "Open: text if no notice is written"),
+          long("admissionPage.status.closedDefault", "Closed: text if no notice is written"),
+          text("admissionPage.status.opens", "Before the opening date"),
+          text("admissionPage.status.closes", "Before the closing date"),
+          text("admissionPage.status.classes", "Classes"),
+          text("admissionPage.status.centres", "Entry test centres"),
+          text("admissionPage.status.fee", "Registration fee"),
+          text("admissionPage.status.testDate", "Entry test date"),
+          text("admissionPage.status.pakistanTime", "Words for Pakistan time"),
+          text("admissionPage.status.contactTitle", "Heading above the contact details"),
+          text("admissionPage.status.applyButton", "Home page button when open"),
+          text("admissionPage.status.detailsButton", "Home page button when closed"),
+        ],
       },
       {
         title: "How admission works",
@@ -410,8 +430,6 @@ export const sections: Section[] = [
         ],
       },
       labelsOf("forms.admission.fatherAliveOptions", "Is the father alive: choices", ["Yes", "No"]),
-      labelsOf("forms.admission.classOptions", "Class: choices", ["5th", "6th"]),
-      labelsOf("forms.admission.centreOptions", "Entry test centre: choices", ["Skardu", "Gilgit", "Parachinar", "Kohat", "BWF Islamabad"]),
       {
         title: "Form: guardian and contact",
         help: "A star (*) is added automatically where an answer is required.",
@@ -427,11 +445,10 @@ export const sections: Section[] = [
       },
       {
         title: "Form: fee",
-        help: "The bank and Easypaisa numbers come from Payment details. If the fee changes, change it in Important information too.",
+        help: "The bank and Easypaisa numbers come from Payment details. The amount is in Admission settings (owner).",
         fields: [
           text("forms.admission.paymentInfo", "Title of this part"),
           text("forms.admission.feeLabel", "Fee: label"),
-          text("forms.admission.feeAmount", "Fee: amount"),
           long("forms.admission.paymentText", "Text"),
           text("forms.admission.transactionId", "Transaction ID"),
         ],
@@ -481,6 +498,8 @@ export const sections: Section[] = [
           long("forms.admission.checkFields", "Some answers need correcting"),
           long("forms.admission.uploadFailed", "Upload failed (whole form)"),
           long("forms.admission.error", "Form could not be sent"),
+          long("forms.admission.closedNow", "Admissions closed while filling in the form"),
+          long("forms.admission.choiceGone", "Chosen class or centre is no longer available"),
         ],
       },
       {
@@ -488,9 +507,75 @@ export const sections: Section[] = [
         fields: [
           text("forms.admission.successTitle", "Heading"),
           long("forms.admission.successText", "Before the tracking number"),
-          long("forms.admission.successWrite", "Write the number on the paper form"),
           text("forms.admission.successCentre", "Before the test centre"),
           long("forms.admission.successBring", "What happens next"),
+        ],
+      },
+      {
+        title: "Printed form",
+        help: "The affidavit is not here. It is a legal text, so only your developer can change it.",
+        fields: [
+          text("forms.admissionPrint.button", "Print button"),
+          long("forms.admissionPrint.instruction", "What to do with the form"),
+          long("forms.admissionPrint.pdfHelp", "Help: save as PDF"),
+          long("forms.admissionPrint.warning", "Warning before leaving"),
+          long("forms.admissionPrint.blocked", "Help: nothing happens"),
+          text("forms.admissionPrint.place", "Line under the name"),
+          text("forms.admissionPrint.title", "Title"),
+          text("forms.admissionPrint.tracking", "Tracking number"),
+          text("forms.admissionPrint.submitted", "Date sent"),
+          text("forms.admissionPrint.photoBox", "Empty photo box"),
+          text("forms.admissionPrint.student", "Part 1"),
+          text("forms.admissionPrint.fullName", "Full name"),
+          text("forms.admissionPrint.fatherName", "Father's name"),
+          text("forms.admissionPrint.gender", "Gender"),
+          text("forms.admissionPrint.birth", "Date of birth"),
+          text("forms.admissionPrint.religion", "Religion"),
+          text("forms.admissionPrint.nationality", "Nationality"),
+          text("forms.admissionPrint.bForm", "B-Form number"),
+          text("forms.admissionPrint.orphan", "Part 2"),
+          text("forms.admissionPrint.father", "Father"),
+          text("forms.admissionPrint.mother", "Mother"),
+          text("forms.admissionPrint.alive", "Alive"),
+          text("forms.admissionPrint.deceased", "Deceased"),
+          text("forms.admissionPrint.fatherDeath", "Date of father's death"),
+          text("forms.admissionPrint.motherDeath", "Date of mother's death"),
+          text("forms.admissionPrint.supporting", "Supporting documents"),
+          text("forms.admissionPrint.yes", "Yes"),
+          text("forms.admissionPrint.no", "No"),
+          text("forms.admissionPrint.academic", "Part 3"),
+          text("forms.admissionPrint.applyingClass", "Class for admission"),
+          text("forms.admissionPrint.previousSchool", "Previous school"),
+          text("forms.admissionPrint.lastClass", "Last class passed"),
+          text("forms.admissionPrint.guardian", "Part 4"),
+          text("forms.admissionPrint.guardianName", "Guardian's name"),
+          text("forms.admissionPrint.relation", "Relationship"),
+          text("forms.admissionPrint.relationFather", "Relationship: father"),
+          text("forms.admissionPrint.cnic", "CNIC number"),
+          text("forms.admissionPrint.phone", "Contact number"),
+          text("forms.admissionPrint.address", "Address"),
+          text("forms.admissionPrint.test", "Part 5"),
+          text("forms.admissionPrint.centre", "Test centre"),
+          text("forms.admissionPrint.testDate", "Test date"),
+          text("forms.admissionPrint.whatsapp", "WhatsApp number"),
+          text("forms.admissionPrint.fee", "Fee"),
+          text("forms.admissionPrint.transaction", "Transaction ID"),
+          text("forms.admissionPrint.uploaded", "Uploaded documents"),
+          text("forms.admissionPrint.declared", "Declaration"),
+          text("forms.admissionPrint.office", "Office part"),
+          text("forms.admissionPrint.admissionNo", "Admission number"),
+          text("forms.admissionPrint.classAssigned", "Class assigned"),
+          text("forms.admissionPrint.admissionDate", "Date of admission"),
+          text("forms.admissionPrint.remarks", "Remarks"),
+          text("forms.admissionPrint.signature", "Authorized signature"),
+          text("forms.admissionPrint.schoolStamp", "School stamp"),
+          text("forms.admissionPrint.documents", "Documents list"),
+          text("forms.admissionPrint.copy", "Student copy"),
+          text("forms.admissionPrint.studentName", "Student copy: name"),
+          text("forms.admissionPrint.copyClass", "Student copy: class"),
+          text("forms.admissionPrint.regNo", "Student copy: registration number"),
+          text("forms.admissionPrint.date", "Student copy: date"),
+          text("forms.admissionPrint.stamp", "Student copy: stamp"),
         ],
       },
       {
@@ -573,6 +658,7 @@ export const sections: Section[] = [
           text("contactPage.cards.facebook", "Word for Facebook"),
           text("contactPage.whatsappButton", "WhatsApp button"),
           text("contactPage.mapTitle", "Map description"),
+          text("contactPage.directionsButton", "Directions button"),
         ],
       },
       {
@@ -613,9 +699,64 @@ export const sections: Section[] = [
         fields: [
           long("site.address", "Address"),
           shared("site.mapQuery", "Place to show on Google Maps", "plain"),
+          shared("site.mapUrl", "Google Maps link (Get Directions button)", "mapUrl", { help: "In Google Maps, open the place, press Share and copy the link." }),
           shared("site.facebookUrl", "Facebook page link", "url"),
           text("site.facebookName", "Facebook page name"),
           shared("site.registration", "Registration number", "plain"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "highlights",
+    own: "/admin/highlights",
+    title: "Highlights",
+    help: "ویب سائٹ کے نیچے خبروں کی طرح چلتی ہوئی پٹی۔ یہاں سے جملے لکھیں، تاریخ لگائیں، یا پوری پٹی بند کریں۔",
+    preview: "/",
+    groups: [
+      {
+        title: "Strip",
+        fields: [
+          choice("ticker.enabled", "Show the strip", [["on", "On"], ["off", "Off"]]),
+          choice("ticker.place", "Show on", [["home", "Home page only"], ["all", "All pages"]]),
+          choice("ticker.speed", "Speed", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]]),
+        ],
+      },
+      {
+        title: "Captions",
+        help: "Use Hide to keep a caption for later. Do not write anything secret, even with a future date: it can be found in the page's code before it is shown.",
+        fields: [
+          list(
+            "ticker.captions",
+            "Captions",
+            "caption",
+            [
+              text("text", "Caption", { max: tickerLimits.text, help: `Up to ${tickerLimits.text} letters. Plain text only.` }),
+              shared("link", "Link (optional)", "link", { optional: true, help: "A page of this website, for example /donate, or a link that starts with https://" }),
+              { kind: "moment", path: "start", label: "Show from (optional)" },
+              { kind: "moment", path: "end", label: "Show until (optional)", after: "start" },
+            ],
+            { min: 0, max: tickerLimits.captions },
+          ),
+        ],
+      },
+      {
+        title: "Automatic admission caption",
+        help: "Shown first, only while admissions are open. Write [start] and [end] where the dates go. The dates come from Admission settings. There is a start date only if admissions opened by themselves on a date.",
+        fields: [
+          choice("ticker.admission.enabled", "Show this caption", [["on", "On"], ["off", "Off"]]),
+          text("ticker.admission.both", "With both dates", { max: tickerLimits.text }),
+          text("ticker.admission.startOnly", "With only a start date", { max: tickerLimits.text }),
+          text("ticker.admission.endOnly", "With only an end date", { max: tickerLimits.text }),
+          text("ticker.admission.noDates", "With no dates", { max: tickerLimits.text }),
+        ],
+      },
+      {
+        title: "Small words",
+        fields: [
+          text("ticker.label", "Label on the strip", { max: 20 }),
+          text("ticker.pause", "Pause button (read by screen readers)"),
+          text("ticker.play", "Play button (read by screen readers)"),
         ],
       },
     ],

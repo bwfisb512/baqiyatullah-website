@@ -98,13 +98,13 @@ export default async function DonatePage({ params }: PageProps<"/[lang]/donate">
           </ul>
           <p className="mt-8 flex items-start gap-3 rounded-xl border border-gold-300 bg-gold-100 p-4">
             <Icon name="moon" className="mt-1 h-5 w-5 shrink-0 text-brand-800" />
-            {categories.note}
+            <span className="line-width">{categories.note}</span>
           </p>
         </div>
       </section>
 
       {/* Form */}
-      <section id="form" className="container-x max-w-4xl scroll-mt-24 py-20">
+      <section id="form" className="container-x form-width scroll-mt-24 py-20">
         <SectionTitle badge={form.badge} title={form.title} highlight={form.highlight} text={form.text} />
         <DonationForm text={t.forms} types={donationTypes} />
       </section>

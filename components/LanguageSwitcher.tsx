@@ -38,7 +38,7 @@ export default function LanguageSwitcher({
       className={`items-center justify-center gap-1.5 font-bold ${className}`}
     >
       <Icon name="globe" className="h-4 w-4 shrink-0" />
-      <span lang={other} className={other === "ur" ? "font-urdu text-[15px]" : "font-latin"}>
+      <span lang={other} className={other === "ur" ? "font-urdu text-[0.9375rem]" : "font-latin"}>
         {label}
       </span>
     </a>

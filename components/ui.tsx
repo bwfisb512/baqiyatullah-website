@@ -194,7 +194,7 @@ export function SectionTitle({
       <h2 className={`font-display mt-4 text-3xl md:text-[2.5rem] rtl:pb-2 ${dark ? "text-white" : "text-ink"}`}>
         <Highlight text={title} word={highlight} className={dark ? "text-gold-300" : "text-brand-700"} />
       </h2>
-      {text && <p className={`mt-4 text-lg ${dark ? "text-white/85" : "text-muted"}`}>{text}</p>}
+      {text && <p className={`line-width mt-4 text-lg ${center ? "mx-auto" : ""} ${dark ? "text-white/85" : "text-muted"}`}>{text}</p>}
     </div>
   );
 }
@@ -245,7 +245,7 @@ export function PageHero({
           <h1 className="font-display mt-4 text-4xl md:text-5xl rtl:pb-2 rtl:leading-[2.2]">
             <Highlight text={title} word={highlight} className="text-gold-300" />
           </h1>
-          {text && <p className="mt-4 text-lg text-white/90 md:text-xl">{text}</p>}
+          {text && <p className="line-width mt-4 text-lg text-white/90 md:text-xl">{text}</p>}
         </div>
       </div>
     </section>
@@ -317,7 +317,7 @@ export function GivingCard({ title, sub, image, href, cta }: { title: string; su
   return (
     <Link href={href} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-200 bg-white transition hover:-translate-y-1 hover:border-brand-700 hover:shadow-[0_16px_30px_-16px_rgba(11,79,92,0.45)]">
       <div className="relative aspect-[4/3] bg-brand-100">
-        <Image src={image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px" className="object-cover transition duration-500 group-hover:scale-105" />
+        <Image src={image} alt="" fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 18vw" className="object-cover transition duration-500 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="leading-snug font-bold text-ink rtl:leading-loose">{title}</h3>
@@ -339,7 +339,7 @@ export function DonateCta({ text, button, href }: { text: Content["donateCta"]; 
       <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-brand-200 bg-brand-50 px-6 py-8 text-center md:flex-row md:px-10 md:text-start">
         <div>
           <h2 className="font-display text-2xl text-brand-900 md:text-3xl rtl:pb-2">{text.title}</h2>
-          {text.text && <p className="mt-2 text-muted">{text.text}</p>}
+          {text.text && <p className="line-width mt-2 text-muted">{text.text}</p>}
         </div>
         <div className="shrink-0">
           <Button href={href} variant="donate" icon="beat">
@@ -390,11 +390,11 @@ export function QuoteCards({ quotes }: { quotes: Content["quotes"] }) {
           </span>
           <div className="relative flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-brand-100 ring-2 ring-brand-200">
-              <Image src={q.image} alt={q.by} fill sizes="64px" className="object-cover object-top" />
+              <Image src={q.image} alt={q.by} fill sizes="80px" className="object-cover object-top" />
             </div>
             <p className="font-display text-2xl text-brand-800">{q.title}</p>
           </div>
-          <blockquote className="relative mt-4 text-[17px]">{q.text}</blockquote>
+          <blockquote className="relative mt-4 text-[1.0625rem]">{q.text}</blockquote>
           <figcaption className="mt-3 text-sm font-bold text-muted">{q.by}</figcaption>
         </figure>
       ))}
