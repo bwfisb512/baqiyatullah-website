@@ -411,6 +411,7 @@ const forms: Content["forms"] = {
     uploadsText: "One file for each, up to 10 MB. You can take a clear photo with your phone.",
     receipt: "Payment Receipt",
     deathCertificate: "Father's Death Certificate",
+    deathCertificateNote: "If your father is not alive, choose 'No' in the Parents section to upload his death certificate.",
     photo: "Passport Size Photo",
     guardianCnicFile: "Parent or Caretaker CNIC",
     optional: "optional",

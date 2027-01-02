@@ -523,6 +523,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
 
       <Part n={6} title={a.uploadsInfo} wide>
         <p className="line-width text-muted md:col-span-2">{a.uploadsText}</p>
+        {!orphan && <p className="line-width text-muted md:col-span-2">{a.deathCertificateNote}</p>}
         {upload("receipt", a.receipt, true)}
         {orphan && upload("death-certificate", a.deathCertificate, true)}
         {upload("photo", a.photo, true)}

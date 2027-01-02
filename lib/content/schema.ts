@@ -487,6 +487,7 @@ export const sections: Section[] = [
           long("forms.admission.uploadsText", "Text"),
           text("forms.admission.receipt", "Payment receipt"),
           text("forms.admission.deathCertificate", "Father's death certificate"),
+          long("forms.admission.deathCertificateNote", "Note when the death certificate upload is hidden"),
           text("forms.admission.photo", "Passport size photo"),
           text("forms.admission.guardianCnicFile", "Parent or caretaker CNIC"),
           text("forms.admission.optional", "Word for optional"),
