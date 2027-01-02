@@ -32,7 +32,7 @@ There is no test suite.
 - `shared.ts` is the fallback for payment details: update it whenever the published bank or wallet details change.
 - **Default copy lives in `lib/content/en.ts` and `lib/content/ur.ts`**, which have the same shape (`en` is typed as `Content = typeof ur`, so a missing key is a type error). Numbers that are the same in both (phones, email, bank, wallets) are in `lib/content/shared.ts`. Pages call `const { lang, t } = await loadContent(params)` from `@/lib/content`; client components get the strings they need as props (`text`, `labels`, …). Nothing may hardcode visible text, including form labels (`t.forms`). `en.ts` is an AI translation awaiting client review.
 - Each page's headings, intro lines and image paths are in a per-page object at the bottom of each file (`homePage`, …, `contactPage`) with `title` / `highlight` / `badge` / `metaTitle`. An empty `badge` or `sub` (used in `en.ts` where it would repeat the title) is not rendered.
-- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value` (admin display of old rows), `forms.admission.fatherAliveOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them, and never expose them in the admin panel.
+- **`value` fields are stored in the database**: `donationTypes[].value`, `forms.admission.fatherStatusOptions[].value` (admin display of old rows), `forms.admission.fatherAliveOptions[].value`, `forms.admission.genderOptions[].value`, `forms.admission.motherAliveOptions[].value`, `forms.donation.methods[].value`, `forms.contact.kinds[].value`. They are identical in both files; only `label` is translated. Don't change them, and never expose them in the admin panel.
 - **Images** are uploads in the Supabase `site-media` bucket (the only remote host `next/image` accepts) or static files in `public/images/`, referenced by path strings (`"/images/x.jpg"`) from both content files, and rendered with `next/image`. In this Next.js version the `priority` prop is deprecated: use `preload` (LCP images) or `loading="eager"`.
 
 ### UI
@@ -75,14 +75,16 @@ There is no test suite.
   - if you add or rename a form field, update `schema.sql` as well;
   - a restrictive policy also refuses admissions while they are closed (see Admission settings). An RLS refusal is error `42501`.
 - Admission tracking numbers (`BWF-YY-NNNNN`) are generated client-side by `submitOnce` in `lib/admission.ts`.
-- Existing databases are upgraded with `supabase/admission-update.sql`, then `supabase/admission-settings.sql`, then `supabase/highlights.sql`; `schema.sql` and `admin.sql` already include all of them for new ones. Keep them in step.
+- Existing databases are upgraded with `supabase/admission-update.sql`, then `supabase/admission-settings.sql`, then `supabase/highlights.sql`, then `supabase/admission-fields.sql`; `schema.sql` and `admin.sql` already include all of them for new ones. Keep them in step.
 - `.github/workflows/keep-alive.yml` pings `rest/v1/content_published` every 3 days so the free Supabase project doesn't pause (`messages` returns 401 to anon). Renaming that table breaks the workflow.
 
 ### Admission form and uploaded documents
 
 - `lib/admission.ts` holds the fixed values (father status, document kinds, bucket name); the storage policy repeats the document kinds. Classes, test centres and the fee come from Admission settings.
 - Order in `AdmissionForm`: validate, ask the database whether admissions are still open, upload files (`lib/upload.ts`, straight to Storage with XHR for progress), then insert the row with the file paths. Success is shown only after the row is saved. Uploaded files are not sent again on retry, and the unique `submission_id` stops a lost reply from creating a second row.
-- `current_class`, `previous_school`, `guardian_cnic` and `notes` belong to the old form: no longer sent, still shown in the admin panel. `guardian_phone` is the contact number. `guardian_name` is NOT NULL, so the father's name with relation `Father` is saved when he is alive and no guardian is given.
+- `current_class` and `notes` belong to the old form: no longer sent, still shown in the admin panel. `guardian_phone` is the contact number.
+- Guardian's name, relationship and CNIC are all required when the father is not alive or any one of them is filled in. Otherwise the father is saved as guardian: his name, relation `Father` and his CNIC. The father's CNIC is optional only when he is not alive.
+- CNIC and B-Form numbers go through `plainDigits` (Urdu digits, any dash) and are saved as `12345-1234567-1` (`cnicText`).
 - Labels have no `*`; the form adds it to required fields.
 - **`admission-documents` is a private bucket with children's documents.** Never make it public and never use `site-media` for them. Anon may only insert `<random uuid>/<kind>.<ext>`; only owners can read, and restrictive policies keep it closed even if a broad policy is added. The admin panel opens files with `openDocument` (60-second signed URL). Never put names, B-Form or CNIC numbers in paths, URLs or logs, and never send paths to the browser or the CSV.
 - `supabase/test-documents.mjs` checks these rules against the real project.
@@ -90,7 +92,7 @@ There is no test suite.
 
 ### Printed admission form
 
-- `components/AdmissionPrint.tsx` is the filled A4 form, in the order of the PDF, used by the success screen (`PrintCard`) and the admin detail page (`components/admin/PrintButton.tsx`). Anything the online form doesn't ask is a blank line.
+- `components/AdmissionPrint.tsx` is the filled A4 form, in the order of the PDF, used by the success screen (`PrintCard`) and the admin detail page (`components/admin/PrintButton.tsx`). Both build their data with `toPrintData` (`lib/admission-print.ts`): add new fields there. An empty answer, also in old applications, prints "—". Only lines for handwriting (signatures, stamp, dates to sign, office use, Reg No) are blank: `<Line blank>`.
 - It is built from data in memory (the photo is a blob URL). Never put this data in a URL, storage or a log. The admin reprint leaves out the fee and test date, because they aren't saved with the application and may have changed.
 - `PrintSheet` is a portal in `<body>`. It sets `data-print-form` on `<html>`, and the print CSS at the end of `globals.css` then hides everything else. It uses its own `ps-*` classes, not Tailwind, because the admin panel prints Urdu from an English page. Don't make it `display: none` on screen: the Urdu font would not load in time.
 - Labels are in `forms.admissionPrint`. The affidavit is a legal text in `lib/content/shared.ts`, printed in English in both languages until the client approves an Urdu version.

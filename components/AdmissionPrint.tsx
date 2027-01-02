@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { fatherAliveValue, type DocumentKind } from "@/lib/admission";
+import { fatherAliveValue, motherDeceasedValue, type DocumentKind } from "@/lib/admission";
 import { dayText } from "@/lib/admission-settings";
 import type { Content } from "@/lib/content";
 import { affidavit } from "@/lib/content/shared";
@@ -12,17 +12,24 @@ import { dirOf, type Lang } from "@/lib/i18n";
 // Data sirf browser ki memory mein rehta hai: na URL mein, na localStorage mein, na log mein.
 // CSS: globals.css mein "print-sheet".
 
-// Jo khana website nahi poochti (ya khali hai) us ki jagah khali lakeer chhapti hai
+// Khali jawab ki jagah "—" chhapta hai. Khali lakeer sirf haath se likhne wali jagah par hai (<Line blank>).
 export type PrintData = {
   tracking: string;
   submitted: string; // YYYY-MM-DD
   studentName: string;
   fatherName: string;
+  fatherCnic?: string | null;
+  gender?: string | null;
   birth: string | null;
-  nationality: string | null;
-  bForm: string | null;
+  religion?: string | null;
+  nationality?: string | null;
+  bForm?: string | null;
   fatherStatus: string | null;
+  motherStatus?: string | null;
+  fatherDeath?: string | null;
+  motherDeath?: string | null;
   className: string;
+  lastClass?: string | null;
   previousSchool?: string | null;
   guardianName: string | null;
   relation: string | null;
@@ -31,20 +38,23 @@ export type PrintData = {
   address: string | null;
   centre: string;
   testDate?: string | null;
-  whatsapp: string | null;
+  whatsapp?: string | null;
   fee?: string;
-  transaction: string | null;
+  transaction?: string | null;
   uploaded: DocumentKind[];
   declared: boolean;
   extra?: [string, string][]; // purane form ke khane
 };
 export type PrintSetup = { lang: Lang; name: string; logo: string; text: Content["forms"]["admissionPrint"]; documents: readonly string[]; kinds: Record<DocumentKind, string> };
 
-function Line({ label, children, wide }: { label: string; children?: ReactNode; wide?: boolean }) {
+const dash = "—";
+
+// blank = dastkhat, mohar, tareekh ya dafter ke liye khali lakeer
+function Line({ label, children, wide, blank }: { label: string; children?: ReactNode; wide?: boolean; blank?: boolean }) {
   return (
     <div className={`ps-row ${wide ? "ps-wide" : ""}`}>
       <span className="ps-label">{label}:</span>
-      <span className="ps-value">{children ? <bdi>{children}</bdi> : null}</span>
+      <span className="ps-value">{blank ? null : <bdi>{children || dash}</bdi>}</span>
     </div>
   );
 }
@@ -54,6 +64,7 @@ function Tick({ on, label }: { on?: boolean; label: string }) {
 function Choice({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return <div className={`ps-row ${wide ? "ps-wide" : ""}`}><span className="ps-label">{label}:</span><span className="ps-ticks">{children}</span></div>;
 }
+const Latin = ({ children }: { children?: string | null }) => (children ? <span className="latin">{children}</span> : dash);
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="ps-part"><h2>{title}</h2><div className="ps-grid">{children}</div></section>
 );
@@ -68,7 +79,9 @@ function Sheet({ data, setup, photo }: { data: PrintData; setup: PrintSetup; pho
   const day = (d?: string | null) => (d ? dayText(d, lang) : null);
   const relation = data.relation === "Father" ? t.relationFather : data.relation;
   const alive = data.fatherStatus === fatherAliveValue;
-  const blanks: Record<string, string> = { student: data.studentName, father: data.fatherName, address: data.address ?? "" };
+  const motherDied = data.motherStatus === motherDeceasedValue;
+  const blanks: Record<string, string> = { student: data.studentName, father: data.fatherName, address: data.address || dash };
+  const deathCertificate = data.uploaded.includes("death-certificate");
   return (
     <>
       <header className="ps-header">
@@ -90,37 +103,43 @@ function Sheet({ data, setup, photo }: { data: PrintData; setup: PrintSetup; pho
       <Part title={t.student}>
         <Line wide label={t.fullName}>{data.studentName}</Line>
         <Line wide label={t.fatherName}>{data.fatherName}</Line>
-        <Line label={t.gender} />
+        <Line label={t.fatherCnic}><Latin>{data.fatherCnic}</Latin></Line>
+        <Line label={t.gender}>{data.gender}</Line>
         <Line label={t.birth}>{day(data.birth)}</Line>
-        <Line label={t.religion} />
+        <Line label={t.religion}>{data.religion}</Line>
         <Line label={t.nationality}>{data.nationality}</Line>
-        <Line wide label={t.bForm}>{data.bForm}</Line>
+        <Line label={t.bForm}><Latin>{data.bForm}</Latin></Line>
       </Part>
       <Part title={t.orphan}>
         <Choice label={t.father}><Tick on={alive} label={t.alive} /><Tick on={!!data.fatherStatus && !alive} label={t.deceased} /></Choice>
-        <Choice label={t.mother}><Tick label={t.alive} /><Tick label={t.deceased} /></Choice>
-        <Line wide label={t.fatherDeath} />
-        <Line wide label={t.motherDeath} />
-        <Choice wide label={t.supporting}><Tick on={data.uploaded.includes("death-certificate")} label={t.yes} /><Tick label={t.no} /></Choice>
+        <Choice label={t.mother}><Tick on={!!data.motherStatus && !motherDied} label={t.alive} /><Tick on={motherDied} label={t.deceased} /></Choice>
+        <Line wide label={t.fatherDeath}>{day(data.fatherDeath)}</Line>
+        <Line wide label={t.motherDeath}>{day(data.motherDeath)}</Line>
+        {/* Walid hayat hon (ya maloom na ho) to ye sawal lagu nahi: dash */}
+        {deathCertificate || (data.fatherStatus && !alive) ? (
+          <Choice wide label={t.supporting}><Tick on={deathCertificate} label={t.yes} /><Tick on={!deathCertificate} label={t.no} /></Choice>
+        ) : (
+          <Line wide label={t.supporting} />
+        )}
       </Part>
       <Part title={t.academic}>
         <Line label={t.applyingClass}>{data.className}</Line>
-        <Line label={t.lastClass} />
+        <Line label={t.lastClass}>{data.lastClass}</Line>
         <Line wide label={t.previousSchool}>{data.previousSchool}</Line>
       </Part>
       <Part title={t.guardian}>
         <Line wide label={t.guardianName}>{data.guardianName}</Line>
         <Line label={t.relation}>{relation}</Line>
-        <Line label={t.phone}>{data.phone && <span className="latin">{data.phone}</span>}</Line>
-        <Line wide label={t.cnic}>{data.cnic && <span className="latin">{data.cnic}</span>}</Line>
+        <Line label={t.phone}><Latin>{data.phone}</Latin></Line>
+        <Line wide label={t.cnic}><Latin>{data.cnic}</Latin></Line>
         <Line wide label={t.address}>{data.address}</Line>
       </Part>
       <Part title={t.test}>
         <Line label={t.centre}>{data.centre}</Line>
-        <Line label={t.whatsapp}>{data.whatsapp && <span className="latin">{data.whatsapp}</span>}</Line>
+        <Line label={t.whatsapp}><Latin>{data.whatsapp}</Latin></Line>
         {data.testDate && <Line label={t.testDate}>{day(data.testDate)}</Line>}
         {data.fee && <Line label={t.fee}>{data.fee}</Line>}
-        <Line wide label={t.transaction}>{data.transaction && <span className="latin">{data.transaction}</span>}</Line>
+        <Line wide label={t.transaction}><Latin>{data.transaction}</Latin></Line>
         <Line wide label={t.uploaded}>{data.uploaded.map((k) => setup.kinds[k]).join(lang === "ur" ? "، " : ", ")}</Line>
         <Choice wide label={t.declared}><Tick on={data.declared} label={t.yes} /></Choice>
         {data.extra?.map(([k, v]) => <Line key={k} wide label={k}>{v}</Line>)}
@@ -139,12 +158,12 @@ function Sheet({ data, setup, photo }: { data: PrintData; setup: PrintSetup; pho
           <ol>{affidavit.points.map((p) => <li key={p}>{p}</li>)}</ol>
           <p>{affidavit.closing}</p>
           <div className="ps-sign">
-            <Line label={affidavit.studentSignature} />
+            <Line blank label={affidavit.studentSignature} />
             <Line label={affidavit.name}>{data.studentName}</Line>
-            <Line label={affidavit.date} />
-            <Line label={affidavit.guardianSignature} />
-            <Line label={affidavit.cnic}>{data.cnic}</Line>
-            <Line label={affidavit.witnessSignature} />
+            <Line blank label={affidavit.date} />
+            <Line blank label={affidavit.guardianSignature} />
+            <Line label={affidavit.cnic}><Latin>{data.cnic}</Latin></Line>
+            <Line blank label={affidavit.witnessSignature} />
           </div>
         </section>
       </div>
@@ -153,11 +172,11 @@ function Sheet({ data, setup, photo }: { data: PrintData; setup: PrintSetup; pho
         <PageTop data={data} text={t} />
         <section className="ps-office">
           <h2>{t.office}</h2>
-          <Line label={t.admissionNo} />
-          <Line label={t.classAssigned} />
-          <Line label={t.admissionDate} />
-          <Line label={t.remarks} />
-          <Line label={t.signature} />
+          <Line blank label={t.admissionNo} />
+          <Line blank label={t.classAssigned} />
+          <Line blank label={t.admissionDate} />
+          <Line blank label={t.remarks} />
+          <Line blank label={t.signature} />
           <p className="ps-stamp">{t.schoolStamp}</p>
         </section>
         <section className="ps-office">
@@ -171,9 +190,9 @@ function Sheet({ data, setup, photo }: { data: PrintData; setup: PrintSetup; pho
             <Line wide label={t.studentName}>{data.studentName}</Line>
             <Line wide label={t.fatherName}>{data.fatherName}</Line>
             <Line label={t.copyClass}>{data.className}</Line>
-            <Line label={t.regNo} />
-            <Line label={t.date} />
-            <Line label={t.signature} />
+            <Line blank label={t.regNo} />
+            <Line blank label={t.date} />
+            <Line blank label={t.signature} />
           </div>
           <p className="ps-stamp">{t.stamp}</p>
         </section>

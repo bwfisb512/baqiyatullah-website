@@ -2,7 +2,7 @@
 --  BWF website ka database
 --  Supabase dashboard > SQL Editor > New query > ye poori file paste
 --  karein > "Run" dabayein. Bas ek dafa chalani hai.
---  (Database pehle se bana hua hai to ye nahi, "admission-update.sql", phir "admission-settings.sql" chalayein.)
+--  (Database pehle se bana hua hai to ye nahi, "admission-update.sql", phir "admission-settings.sql", "highlights.sql" aur "admission-fields.sql" chalayein.)
 -- =====================================================================
 
 -- 1) Online dakhla (admission) ki darkhwastein
@@ -25,7 +25,7 @@ create table if not exists public.admissions (
   status           text not null default 'Pending',  -- Pending / Approved / Rejected / Waiting
 
   -- Naya form (5th / 6th). Sab khali ho sakte hain: purani darkhwaston mein ye nahi hain.
-  -- current_class, previous_school, guardian_cnic, notes ab sirf purani darkhwaston ke liye hain.
+  -- current_class aur notes ab sirf purani darkhwaston ke liye hain.
   applying_class         text check (length(applying_class) <= 50),  -- fehrist: admission_settings
   test_centre            text check (length(test_centre) <= 50),
   nationality            text check (length(nationality) <= 100),
@@ -37,7 +37,16 @@ create table if not exists public.admissions (
   receipt_path           text check (receipt_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/receipt\.(jpg|png|pdf)$'),
   death_certificate_path text check (death_certificate_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/death-certificate\.(jpg|png|pdf)$'),
   photo_path             text check (photo_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/photo\.(jpg|png)$'),
-  guardian_cnic_path     text check (guardian_cnic_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/guardian-cnic\.(jpg|png|pdf)$')
+  guardian_cnic_path     text check (guardian_cnic_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/guardian-cnic\.(jpg|png|pdf)$'),
+
+  -- "admission-fields.sql" wale khane
+  gender                 text check (gender in ('Male', 'Female')),
+  religion               text check (length(religion) <= 100),
+  father_cnic            text check (length(father_cnic) <= 30),
+  mother_status          text check (mother_status in ('Alive', 'Deceased')),
+  father_death_date      date,
+  mother_death_date      date,
+  last_class             text check (length(last_class) <= 100)
 );
 
 -- 2) Atiyat (donations) aur kafalat ki ittelaat

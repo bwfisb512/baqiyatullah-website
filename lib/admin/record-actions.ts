@@ -155,10 +155,11 @@ export async function exportCsv(kind: "admissions" | "donations", f: Filters): P
     csv: toCsv(
       kind === "admissions"
         ? [
-            ["tracking_no", "Tracking number"], ["created_at", "Date"], ["status", "Status"], ["student_name", "Student"], ["father_name", "Father"],
-            ["date_of_birth", "Date of birth"], ["nationality", "Nationality"], ["b_form_no", "B-Form number"],
-            ["father_status", "Father's status"], ["applying_class", "Class applying for"], ["test_centre", "Test centre"], ["current_class", "Current class (old form)"], ["previous_school", "Previous school"],
-            ["guardian_name", "Guardian"], ["guardian_relation", "Relationship"], ["guardian_phone", "Phone"], ["whatsapp_no", "WhatsApp"], ["guardian_cnic", "CNIC"], ["address", "Address"], ["transaction_id", "Transaction ID"], ["declaration_accepted", "Declaration accepted"], ["notes", "Notes from the form"],
+            ["tracking_no", "Tracking number"], ["created_at", "Date"], ["status", "Status"], ["student_name", "Student"], ["father_name", "Father"], ["father_cnic", "Father's CNIC"], ["gender", "Gender"],
+            ["date_of_birth", "Date of birth"], ["religion", "Religion"], ["nationality", "Nationality"], ["b_form_no", "B-Form number"],
+            ["father_status", "Father's status"], ["father_death_date", "Date of father's death"], ["mother_status", "Mother's status"], ["mother_death_date", "Date of mother's death"],
+            ["applying_class", "Class applying for"], ["test_centre", "Test centre"], ["current_class", "Current class (old form)"], ["last_class", "Last class passed"], ["previous_school", "Previous school"],
+            ["guardian_name", "Guardian"], ["guardian_relation", "Relationship"], ["guardian_phone", "Phone"], ["whatsapp_no", "WhatsApp"], ["guardian_cnic", "Guardian's CNIC"], ["address", "Address"], ["transaction_id", "Transaction ID"], ["declaration_accepted", "Declaration accepted"], ["notes", "Notes from the form"],
           ]
         : [
             ["id", "Number"], ["created_at", "Date"], ["verified", "Verified"], ["donor_name", "Donor"], ["phone", "Phone"], ["email", "Email"], ["city", "City"],

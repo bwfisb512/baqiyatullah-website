@@ -5,6 +5,8 @@
 export const fatherAliveValue = "حیات (نادار / مستحق)";
 export const fatherDeceasedValue = "وفات پا چکے";
 
+export const motherDeceasedValue = "Deceased"; // doosri value "Alive" hai (motherAliveOptions)
+
 export const documentsBucket = "admission-documents"; // PRIVATE. site-media (public) kabhi nahi.
 export const maxFileBytes = 10 * 1024 * 1024;
 
@@ -17,9 +19,12 @@ export const documentKinds = {
 } as const;
 export type DocumentKind = keyof typeof documentKinds;
 
-// Urdu / Arabic hindse (۰-۹, ٠-٩) ko 0-9 banana, space aur dash hatana
+// Urdu / Arabic hindse (۰-۹, ٠-٩) ko 0-9 banana, space, har qisam ka dash aur na dikhne wale nishan hatana
 export const plainDigits = (s: string) =>
-  s.replace(/[۰-۹٠-٩]/g, (c) => String((c.charCodeAt(0) - (c >= "۰" ? 0x06f0 : 0x0660)) % 10)).replace(/[\s\-()]/g, "");
+  s.replace(/[۰-۹٠-٩]/g, (c) => String((c.charCodeAt(0) - (c >= "۰" ? 0x06f0 : 0x0660)) % 10)).replace(/[\s()\p{Pd}\u2212\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069]/gu, "");
+
+// 13 hindse => 12345-1234567-1 (CNIC aur B-Form)
+export const cnicText = (digits: string) => digits.replace(/^(\d{5})(\d{7})(\d)$/, "$1-$2-$3");
 
 export type InsertResult = { ok: true; demo?: boolean } | { ok: false; message: string; code?: string };
 export type Submission = { key: string; id: string; tracking: string; taken?: string };

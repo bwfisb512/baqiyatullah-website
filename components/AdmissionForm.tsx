@@ -6,10 +6,11 @@ import { PrintCard, type PrintData, type PrintSetup } from "@/components/Admissi
 import { useHideDonateBar } from "@/components/DonateBar";
 import { Icon, Ltr } from "@/components/ui";
 import {
-  documentKinds, fatherAliveValue, fatherDeceasedValue, plainDigits, submitOnce,
+  cnicText, documentKinds, fatherAliveValue, fatherDeceasedValue, motherDeceasedValue, plainDigits, submitOnce,
   type DocumentKind, type Submission,
 } from "@/lib/admission";
-import { choiceLabel, dayText, feeText, toInput } from "@/lib/admission-settings";
+import { toPrintData } from "@/lib/admission-print";
+import { dayText, feeText, toInput } from "@/lib/admission-settings";
 import type { Content } from "@/lib/content";
 import { showField } from "@/lib/show-field";
 import { saveForm } from "@/lib/supabase";
@@ -21,6 +22,9 @@ type Errors = Record<string, ErrorKey>;
 // path = Storage mein pohanch chuki hai: dobara koshish par ye file phir nahi jati
 type Doc = { name: string; file?: Prepared; percent?: number; path?: string };
 type Docs = Partial<Record<DocumentKind, Doc>>;
+
+// Walid hayat hon to teeno khali reh sakte hain. Ek bhi bhara ho to teeno zaroori.
+const guardianFields = ["guardian_name", "guardian_relation", "guardian_cnic"];
 
 // Purani publish ki hui likhai mein * ho to bhi sirf ek * aaye
 const clean = (label: string) => label.replace(/[\s*]+$/, "");
@@ -37,7 +41,7 @@ function Label({ text, required, note }: { text: string; required?: boolean; not
 function ErrorText({ id, text }: { id: string; text?: string }) {
   return text ? <p id={id} className="mt-1 text-sm font-semibold text-red-700">{text}</p> : null;
 }
-// n = hisse ka number. wide = sirf do column (documents): baqi hisson mein bari screen par teen.
+// n = hisse ka number. wide = sirf do column (walidain, documents): baqi hisson mein bari screen par teen.
 function Part({ n, title, wide, children }: { n: number; title: string; wide?: boolean; children: ReactNode }) {
   return (
     <fieldset className="min-w-0 border-t border-brand-200 pt-8 first:border-0 first:pt-0">
@@ -70,11 +74,14 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   const [problem, setProblem] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [father, setFather] = useState("");
+  const [mother, setMother] = useState("");
+  const [otherGuardian, setOtherGuardian] = useState(false); // sarparast ke khanon mein kuch likha hai
   const [sameNumber, setSameNumber] = useState(false);
   const [docs, setDocs] = useState<Docs>({});
   const [done, setDone] = useState<{ data: PrintData; photo?: string; demo: boolean } | null>(null);
 
   const orphan = father === fatherDeceasedValue;
+  const needGuardian = orphan || otherGuardian;
   useEffect(() => {
     if (state === "done") success.current?.focus();
   }, [state]);
@@ -87,6 +94,18 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
       else delete next[name];
       return next;
     });
+
+  const clearErrors = (names: string[]) => setErrors((old) => Object.fromEntries(Object.entries(old).filter(([k]) => !names.includes(k))));
+
+  // Likhne ke dauran: sarparast ke teeno khane zaroori hue ya nahi
+  function onInput(event: React.FormEvent<HTMLFormElement>) {
+    start();
+    if (!guardianFields.includes((event.target as HTMLInputElement).name)) return;
+    const f = new FormData(event.currentTarget);
+    const some = guardianFields.some((k) => String(f.get(k) ?? "").trim());
+    setOtherGuardian(some);
+    if (!some && !orphan) clearErrors(guardianFields);
+  }
 
   async function choose(kind: DocumentKind, file: File | undefined) {
     if (!file) return;
@@ -101,11 +120,35 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
     if (failed) setError(kind, result === "size" ? "fileSize" : photoOnly ? "photoType" : "fileType");
   }
 
-  function check(f: FormData) {
+  function check(el: HTMLFormElement) {
+    const f = new FormData(el);
     const get = (k: string) => String(f.get(k) ?? "").trim();
     const e: Errors = {};
-    for (const k of ["student_name", "father_name", "address"]) if (!get(k)) e[k] = "required";
-    if (orphan && !get("guardian_name")) e.guardian_name = "required";
+    for (const k of ["student_name", "father_name", "religion", "last_class", "address"]) if (!get(k)) e[k] = "required";
+    if (!get("gender")) e.gender = "choose";
+    if (!mother) e.mother_status = "choose";
+
+    const guardian = get("guardian_name");
+    const relation = get("guardian_relation");
+    const guardianCnic = plainDigits(get("guardian_cnic"));
+    const fatherCnic = plainDigits(get("father_cnic"));
+    const cnicOk = (v: string) => /^\d{13}$/.test(v);
+    const guardianGiven = !!(guardian || relation || get("guardian_cnic"));
+    if (orphan || guardianGiven) {
+      if (!guardian) e.guardian_name = "required";
+      if (!relation) e.guardian_relation = "required";
+      if (!get("guardian_cnic")) e.guardian_cnic = "required";
+      else if (!cnicOk(guardianCnic)) e.guardian_cnic = "cnic";
+    }
+    // Walid hayat na hon to CNIC ikhtiyari, magar likha ho to poora ho
+    if (get("father_cnic") ? !cnicOk(fatherCnic) : !orphan) e.father_cnic = get("father_cnic") ? "cnic" : "required";
+
+    // Wafat ki tareekh ikhtiyari hai. Aadhi likhi hui tareekh ko browser khali batata hai (badInput).
+    const today = toInput(new Date().toISOString()).slice(0, 10);
+    for (const k of ["father_death_date", "mother_death_date"]) {
+      const field = el.elements.namedItem(k);
+      if (field instanceof HTMLInputElement && (field.validity.badInput || (field.value && (field.value > today || field.value < "1900")))) e[k] = "deathDate";
+    }
 
     const birth = get("date_of_birth");
     const age = (Date.now() - Date.parse(birth)) / 31557600000;
@@ -131,19 +174,27 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
     if (!docs.photo) e.photo = "fileMissing";
     if (!f.get("declaration")) e.declaration = "declaration";
 
-    const guardian = get("guardian_name");
     const row = {
       student_name: get("student_name"),
       father_name: get("father_name"),
+      father_cnic: cnicText(fatherCnic) || null,
+      gender: get("gender"),
       date_of_birth: birth,
+      religion: get("religion"),
       nationality: get("nationality") || null,
-      b_form_no: bForm.replace(/^(\d{5})(\d{7})(\d)$/, "$1-$2-$3"),
+      b_form_no: cnicText(bForm),
       father_status: father,
+      father_death_date: get("father_death_date") || null, // khana sirf wafat par nazar aata hai
+      mother_status: mother,
+      mother_death_date: get("mother_death_date") || null,
       applying_class: get("applying_class"),
+      last_class: get("last_class"),
+      previous_school: get("previous_school") || null,
       test_centre: get("test_centre"),
       // Database mein guardian_name zaroori hai: walid hayat hon aur khana khali ho to walid hi sarparast
       guardian_name: guardian || get("father_name"),
-      guardian_relation: guardian ? null : "Father",
+      guardian_relation: guardian ? relation : "Father",
+      guardian_cnic: cnicText(guardian ? guardianCnic : fatherCnic) || null,
       guardian_phone: phone,
       whatsapp_no: whatsapp || null,
       address: get("address"),
@@ -178,7 +229,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy.current) return;
-    const { errors: found, row } = check(new FormData(event.currentTarget));
+    const { errors: found, row } = check(event.currentTarget);
     setErrors(found);
     setProblem("");
     if (Object.keys(found).length) {
@@ -230,26 +281,13 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
         demo: !!sent.result.demo,
         photo: photo && URL.createObjectURL(photo), // sirf is tab ki memory mein
         data: {
-          tracking: sent.submission.tracking,
-          submitted: toInput(new Date().toISOString()).slice(0, 10),
-          studentName: row.student_name,
-          fatherName: row.father_name,
-          birth: row.date_of_birth,
-          nationality: row.nationality,
-          bForm: row.b_form_no,
-          fatherStatus: row.father_status,
-          className: choiceLabel(settings.classes, row.applying_class, lang),
-          guardianName: row.guardian_name,
-          relation: row.guardian_relation,
-          phone: row.guardian_phone,
-          address: row.address,
-          centre: choiceLabel(settings.centres, row.test_centre, lang),
+          ...toPrintData(
+            row,
+            { tracking: sent.submission.tracking, submitted: toInput(new Date().toISOString()).slice(0, 10), uploaded: kinds },
+            { lang, settings, genders: a.genderOptions },
+          ),
           testDate: settings.testDate,
-          whatsapp: row.whatsapp_no,
           fee: feeText(settings.fee, lang),
-          transaction: row.transaction_id,
-          uploaded: kinds,
-          declared: true,
         },
       });
       setState("done");
@@ -287,18 +325,44 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
   const message = (name: string) => (errors[name] ? a.errors[errors[name]] : undefined);
   const errorId = (name: string) => `${uid}${name}-error`;
   // Har khane ki mushtarka cheezein: id, name aur ghalti ka taaluq (screen reader ke liye)
-  const bind = (name: string, required = false) => ({
+  const bind = (name: string, required = false, help?: string) => ({
     id: uid + name,
     name,
     "aria-required": required || undefined,
     "aria-invalid": !!errors[name],
-    "aria-describedby": errors[name] ? errorId(name) : undefined,
+    "aria-describedby": [help && `${uid}${name}-help`, errors[name] && errorId(name)].filter(Boolean).join(" ") || undefined,
     onChange: () => errors[name] && setError(name),
   });
-  const input = (name: string, label: string, required: boolean, props: React.InputHTMLAttributes<HTMLInputElement> = {}, wide = false) => (
-    <div className={`field ${wide ? "md:col-span-full" : ""}`}>
+  const input = (name: string, label: string, required: boolean, props: React.InputHTMLAttributes<HTMLInputElement> = {}, span = "", help?: string) => (
+    <div className={`field ${span}`}>
       <label htmlFor={uid + name}><Label text={label} required={required} /></label>
-      <input {...bind(name, required)} maxLength={200} {...props} />
+      <input {...bind(name, required, help)} maxLength={200} {...props} />
+      {help && <p id={`${uid}${name}-help`} className="mt-1 text-sm text-muted">{help}</p>}
+      <ErrorText id={errorId(name)} text={message(name)} />
+    </div>
+  );
+  const cnicProps = { inputMode: "numeric", maxLength: 25, placeholder: "xxxxx-xxxxxxx-x", autoComplete: "off", className: "latin" } as const;
+  // Do jawab wala sawal. value database mein jati hai, label sirf nazar aata hai.
+  const radios = (name: string, label: string, options: readonly { value: string; label: string }[], pick?: (value: string) => void) => (
+    <div data-field role="radiogroup" tabIndex={-1} aria-invalid={!!errors[name]} aria-labelledby={`${uid}${name}-label`} aria-required aria-describedby={errors[name] ? errorId(name) : undefined}>
+      <p id={`${uid}${name}-label`} className="mb-1 text-[0.95rem] font-semibold"><Label text={label} required /></p>
+      <div className="flex flex-wrap gap-3">
+        {options.map((o) => (
+          <label key={o.value} className="flex min-h-11 min-w-24 cursor-pointer items-center gap-2 rounded-btn border border-brand-200 px-4 py-2 has-checked:border-brand-700 has-checked:bg-brand-50">
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              className="h-4 w-4 accent-brand-700"
+              onChange={() => {
+                setError(name);
+                pick?.(o.value);
+              }}
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
       <ErrorText id={errorId(name)} text={message(name)} />
     </div>
   );
@@ -377,52 +441,51 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
 
   const tick = "mt-1.5 h-5 w-5 shrink-0 accent-brand-700";
   return (
-    <form ref={form} noValidate onSubmit={onSubmit} onInput={start} aria-busy={sending} className="grid gap-8 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-200 md:p-8">
+    <form ref={form} noValidate onSubmit={onSubmit} onInput={onInput} aria-busy={sending} className="grid gap-8 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-200 md:p-8">
       <Part n={1} title={a.studentInfo}>
         {input("student_name", a.studentName, true)}
         {input("father_name", a.fatherName, true)}
+        {input("father_cnic", a.fatherCnic, !orphan, cnicProps, "", a.fatherCnicHelp)}
+        {radios("gender", a.gender, a.genderOptions)}
         {input("date_of_birth", a.dateOfBirth, true, { type: "date" })}
+        {input("religion", a.religion, true, { maxLength: 100 })}
         {input("nationality", a.nationality, false, { defaultValue: a.nationalityDefault, maxLength: 100 })}
         {input("b_form_no", a.bForm, true, { inputMode: "numeric", maxLength: 20, placeholder: "xxxxx-xxxxxxx-x", className: "latin" })}
-        <div data-field role="radiogroup" tabIndex={-1} aria-invalid={!!errors.father_status} aria-labelledby={`${uid}father-label`} aria-required aria-describedby={errors.father_status ? errorId("father_status") : undefined}>
-          <p id={`${uid}father-label`} className="mb-1 text-[0.95rem] font-semibold"><Label text={a.fatherAlive} required /></p>
-          <div className="flex flex-wrap gap-3">
-            {/* value Urdu mein hi database mein jati hai (purani darkhwaston jaisi) */}
-            {a.fatherAliveOptions.map((o) => (
-              <label key={o.value} className="flex min-h-11 min-w-24 cursor-pointer items-center gap-2 rounded-btn border border-brand-200 px-4 py-2 has-checked:border-brand-700 has-checked:bg-brand-50">
-                <input
-                  type="radio"
-                  name="father_status"
-                  value={o.value}
-                  checked={father === o.value}
-                  className="h-4 w-4 accent-brand-700"
-                  onChange={() => {
-                    setFather(o.value);
-                    setError("father_status");
-                    if (o.value === fatherAliveValue) {
-                      setError("guardian_name");
-                      setError("death-certificate");
-                      setDoc("death-certificate", undefined);
-                    }
-                  }}
-                />
-                {o.label}
-              </label>
-            ))}
-          </div>
-          <ErrorText id={errorId("father_status")} text={message("father_status")} />
+      </Part>
+
+      {/* Har walid / walida ka sawal aur us ki tareekh ek hi column mein */}
+      <Part n={2} title={a.parentsInfo} wide>
+        <div className="grid content-start gap-5">
+          {/* value Urdu mein hi database mein jati hai (purani darkhwaston jaisi) */}
+          {radios("father_status", a.fatherAlive, a.fatherAliveOptions, (value) => {
+            setFather(value);
+            if (value === fatherAliveValue) {
+              clearErrors(["father_death_date", "death-certificate", ...(otherGuardian ? [] : guardianFields)]);
+              setDoc("death-certificate", undefined);
+            } else if (errors.father_cnic === "required") setError("father_cnic");
+          })}
+          {orphan && input("father_death_date", a.fatherDeath, false, { type: "date" })}
         </div>
+        <div className="grid content-start gap-5">
+          {radios("mother_status", a.motherAlive, a.motherAliveOptions, (value) => {
+            setMother(value);
+            setError("mother_death_date");
+          })}
+          {mother === motherDeceasedValue && input("mother_death_date", a.motherDeath, false, { type: "date" })}
+        </div>
+      </Part>
+
+      <Part n={3} title={a.educationInfo}>
         {select("applying_class", a.applyingClass, classes.map((c) => ({ value: c.value, label: c[lang] })))}
+        {input("last_class", a.lastClass, true, { maxLength: 100 })}
+        {input("previous_school", a.previousSchool, false)}
         {select("test_centre", a.testCentre, centres.map((c) => ({ value: c.value, label: c[lang] })))}
       </Part>
 
-      <Part n={2} title={a.guardianInfo}>
-        <div className="field md:col-span-2 2xl:col-span-1">
-          <label htmlFor={`${uid}guardian_name`}><Label text={a.guardianName} required={orphan} /></label>
-          <input {...bind("guardian_name", orphan)} maxLength={200} />
-          <p className="mt-1 text-sm text-muted">{a.guardianHelp}</p>
-          <ErrorText id={errorId("guardian_name")} text={message("guardian_name")} />
-        </div>
+      <Part n={4} title={a.guardianInfo}>
+        {input("guardian_name", a.guardianName, needGuardian, {}, "md:col-span-2 2xl:col-span-1", a.guardianHelp)}
+        {input("guardian_relation", a.guardianRelation, needGuardian, { maxLength: 100 })}
+        {input("guardian_cnic", a.guardianCnic, needGuardian, cnicProps)}
         {input("guardian_phone", a.contactNumber, true, { type: "tel", autoComplete: "tel", maxLength: 25, placeholder: "03xx xxxxxxx", className: "latin" })}
         <div>
           {/* Tick ho to khana chhup jata hai, magar likha hua number yaad rehta hai */}
@@ -443,10 +506,10 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
             {a.sameAsContact}
           </label>
         </div>
-        {input("address", a.address, true, { maxLength: 500 }, true)}
+        {input("address", a.address, true, { maxLength: 500 }, "md:col-span-full")}
       </Part>
 
-      <Part n={3} title={a.paymentInfo}>
+      <Part n={5} title={a.paymentInfo}>
         <div className="md:col-span-full">
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span>{a.feeLabel}:</span>
@@ -458,7 +521,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
         {input("transaction_id", a.transactionId, false, { maxLength: 100, autoComplete: "off", className: "latin" })}
       </Part>
 
-      <Part n={4} title={a.uploadsInfo} wide>
+      <Part n={6} title={a.uploadsInfo} wide>
         <p className="line-width text-muted md:col-span-2">{a.uploadsText}</p>
         {upload("receipt", a.receipt, true)}
         {orphan && upload("death-certificate", a.deathCertificate, true)}
@@ -466,7 +529,7 @@ export default function AdmissionForm({ text, payment, documents, print }: { tex
         {upload("guardian-cnic", a.guardianCnicFile, false)}
       </Part>
 
-      <Part n={5} title={a.declarationInfo}>
+      <Part n={7} title={a.declarationInfo}>
         <div className="md:col-span-full">
           <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1.5">
             <input type="checkbox" value="yes" {...bind("declaration", true)} className={tick} />
